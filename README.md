@@ -1,48 +1,37 @@
-# BUAD 405 — Applied Econometrics
+# BUAD 405 — Applied Econometrics 📊
 
-> **See the theory. Run the code. Question the result.**
-> Practical RStudio labs, interactive browser-based "See Theory" sandboxes, a free Socratic AI Tutor, and standardized TA runbooks for BUAD 405 Applied Econometrics.
+Real talk: most people dread econometrics because it usually gets taught like a wall of Greek letters (`β`, `ε`, `σ²`, `HC1`) and random R errors that make zero sense.
 
-- **Live Course Hub (GitHub Pages):** https://naeemamr.github.io/BUAD405-Applied-Econometrics/
-- **Flagship Demo — Interactive Linear Regression Lab:** https://naeemamr.github.io/BUAD405-Applied-Econometrics/labs/linear-regression.html
-- **Socratic AI Tutor Setup (Free Gemini Skills / ChatGPT Projects):** https://naeemamr.github.io/BUAD405-Applied-Econometrics/tutor.html
-- **1-Page Doctor & TA Team Delivery Proposal:** https://naeemamr.github.io/BUAD405-Applied-Econometrics/pitch.html
+We're doing this differently. In these labs, you'll **see how a model moves first**, run **clean, reproducible R code** in RStudio, and use a **free Socratic AI Tutor** that helps you actually understand what's happening instead of blindly copy-pasting code that breaks in class.
 
 ---
 
-## Quickstart for Students (RStudio on Uni Lab PCs & Home Laptops)
+### Start Here (2 Minutes)
 
-1. Download (Code → Download ZIP) or clone this repository to your computer.
-2. Double-click **`BUAD405.Rproj`** to open RStudio (always open the `.Rproj` file first—never use `setwd()`).
-3. Open **`00_setup.R`** and click **Source** once to verify all required R packages.
-4. Set up the free **[BUAD 405 Socratic AI Tutor](tutor/BUAD405_Tutor_System_Prompt.md)** before starting your first tutorial.
-5. Open this week's interactive HTML lab on the Course Hub, then work through the starter script inside `tutorials/`.
-
-*(Optional 1–2 Python labs later in the semester launch directly in Google Colab—no local Python installation required.)*
+- **[Interactive Linear Regression Demo (Live in Browser)](https://naeemamr.github.io/BUAD405-Applied-Econometrics/)** — drag data points around, break the regression line, and tap *any* symbol (`β̂₁`, `SE`, `HC1`, `p-value`, `R²`, `Cook's D`) for an instant plain-English explainer.
+- **[Set Up Your Free Socratic AI Tutor](https://naeemamr.github.io/BUAD405-Applied-Econometrics/tutor.html)** — 60-second setup on Google Gemini or ChatGPT Free.
+- **[Linear Regression Demo Folder (`demo/`)](demo/)** — starter R script, real 2020 World Bank dataset, and a 1-page cheat sheet.
 
 ---
 
-## Repository Layout
+### First Time on RStudio? (4 Steps, No Path Headaches)
 
-| Path | What's inside |
-| :--- | :--- |
-| `BUAD405.Rproj` | RStudio Project file ensuring relative file paths work identically on every PC. |
-| `00_setup.R` | Lean, lab-PC-safe package installer and environment health check. |
-| `docs/` | GitHub Pages Course Hub (`index.html`, interactive `labs/`, `tutor.html`, printable `pitch.html`). |
-| `tutor/` | Canonical Socratic AI Tutor system prompt (`BUAD405_Tutor_System_Prompt.md`) and grounded `BUAD405_Data_Dictionary.md`. |
-| `data/` | Clean datasets organized by tutorial (`tutorial02_linear_regression/country_context_2020.csv`). |
-| `tutorials/` | Reproducible starter scripts (`.R`), verified TA solutions, and 1-page cheat sheets — released rolling week-by-week. |
-| `ta-guides/` | Standardized 50-minute TA Runbooks for all 4 TAs and the 1-page Course Delivery Proposal. |
+1. Click the green **`<> Code` → `Download ZIP`** button at the top of this page and unzip the folder anywhere on your PC.
+2. Double-click **`BUAD405.Rproj`** to open RStudio. *(Golden rule: always open the `.Rproj` file first — never double-click a loose `.R` script, and never touch `setwd()`.)*
+3. Open **`00_setup.R`** and hit **Source** once. It checks/installs the packages we use and prints a green-light health check.
+4. Open **`demo/starter.R`** and start exploring.
 
 ---
 
-## Rolling Module Status
+### What's in This Repo
 
-| Module | Topic | Stack | Status |
-| :--- | :--- | :--- | :--- |
-| **Tutorial 1** | Economic Data & Descriptive Foundations | RStudio | Releasing Week 1 |
-| **Tutorial 2** | **Linear Regression, HC1 Robust SEs & Diagnostics** | **RStudio + HTML Lab** | **LIVE DEMO** |
-| **Tutorial 3** | Logistic Regression (Polish Bankruptcy) | RStudio + HTML Lab | Rolling |
-| **Tutorials 4–6** | Multivariate, PCA, Clustering, Factor Analysis & SEM (Findex) | RStudio / Colab | Rolling |
-| **Tutorial 7** | Time Series Foundations (EGX 30) | RStudio / Colab | Rolling |
-| **Special Lab** | Quantitative Text Analysis (QTA) | RStudio / Colab | Rolling |
+```text
+BUAD405-Applied-Econometrics/
+├── BUAD405.Rproj          # Open RStudio using THIS file every time
+├── 00_setup.R             # Run once to check & install core R packages
+├── demo/                  # Linear Regression demo (data + starter R script + cheat sheet)
+├── tutor/                 # Socratic AI Tutor prompt + data dictionary (100% free)
+└── docs/                  # Powers the live interactive web demos
+```
+
+> **Quick vibe check on AI in this course:** Yes, you can use AI. No, copy-pasting a full script you can't explain won't save you in lab. Use the [`tutor/`](tutor/) prompt so AI acts like a chill 24/7 TA — giving hints, decoding red Console errors, and keeping you sharp for live lab checks.
