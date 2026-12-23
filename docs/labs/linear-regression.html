@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Lab: Linear Regression — BUAD 405 Applied Econometrics</title>
+  <meta name="description" content="See theory before coding: interactive OLS, heteroskedasticity-robust SEs, real 16-country World Bank data, Cook's Distance, and omitted-variable bias DAG.">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .lab-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 1.75rem;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .lab-layout { grid-template-columns: 1fr; }
+    }
+    .sticky-rail {
+      position: sticky;
+      top: 76px;
+      display: grid;
+      gap: 1rem;
+    }
+    @media (max-width: 980px) {
+      .sticky-rail { position: static; }
+    }
+    .stepper {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin: 1.15rem 0 1.65rem;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-decoration: none !important;
+      transition: all 0.15s ease;
+    }
+    .step-pill:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .step-pill .num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--teal);
+    }
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 1.4rem;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .sandbox-grid { grid-template-columns: 1fr; }
+    }
+    .controls-panel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+    .chart-stage {
+      position: relative;
+      background: #fdfcfa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      overflow: hidden;
+    }
+    .chart-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(23, 33, 38, 0.95);
+      color: #f8f6f1;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      max-width: 240px;
+      z-index: 20;
+    }
+    .tooltip strong { color: #ffffff; }
+    .toggle-pills {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .toggle-pill {
+      border: none;
+      background: transparent;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .toggle-pill.active {
+      background: var(--surface);
+      color: var(--teal);
+      box-shadow: 0 1px 3px rgba(23,33,38,0.1);
+    }
+    .country-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+    .country-dot {
+      cursor: pointer;
+      transition: r 0.12s ease, opacity 0.15s ease;
+    }
+    .country-dot:hover {
+      stroke-width: 3px;
+    }
+    .bar-row {
+      margin-bottom: 0.85rem;
+    }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .bar-track {
+      height: 14px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease, margin-left 0.2s ease;
+    }
+    details.rubric-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      background: var(--surface-subtle);
+      margin-top: 0.85rem;
+    }
+    details.rubric-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--teal);
+    }
+    .trap-list {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .trap-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--coral);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+    }
+    .trap-item strong { color: var(--coral); }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-code">BUAD 405</span>
+        <span class="brand-name">Applied Econometrics</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html">Course Hub</a>
+        <a href="linear-regression.html" class="active">Linear Regression Lab</a>
+        <a href="../tutor.html">AI Tutor Setup</a>
+        <a href="../pitch.html">Course Blueprint</a>
+        <a href="https://github.com/naeemamr/BUAD405-Applied-Econometrics" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <span class="eyebrow">Tutorial 2 · Interactive "See Theory" Lab · RStudio + World Bank 2020</span>
+    <h1>Linear Regression: Move the Model Before You Code</h1>
+    <p class="lead">
+      Ordinary Least Squares, heteroskedasticity-robust standard errors, omitted-variable bias, and Cook's Distance all have clear visual intuition. Play with the three live models below—including our exact 16-country BUAD 405 dataset—before opening <code>tutorial02_starter.R</code>.
+    </p>
+
+    <div class="stepper" aria-label="Module navigation">
+      <a class="step-pill" href="#lab-ols"><span class="num">01</span> Move the OLS Line &amp; Robust SEs</a>
+      <a class="step-pill" href="#lab-real"><span class="num">02</span> Real BUAD 405 Data (16 Countries)</a>
+      <a class="step-pill" href="#lab-ovb"><span class="num">03</span> Why Controls Shift the Slope (OVB)</a>
+      <a class="step-pill" href="#r-bridge"><span class="num">04</span> RStudio Code Bridge</a>
+      <a class="step-pill" href="#traps"><span class="num">05</span> Common Traps &amp; Policy Brief</a>
+    </div>
+
+    <div class="lab-layout">
+      <div>
+
+        <!-- ================================================================
+             LAB 1: MOVE THE OLS LINE, SQUARED ERRORS & HETEROSKEDASTICITY
+             ================================================================ -->
+        <section id="lab-ols" class="card" style="margin-bottom:1.75rem;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+            <div>
+              <span class="eyebrow" style="margin-bottom:0.2rem;">Interactive Lab 01 · Synthetic Sandbox</span>
+              <h2 style="margin-bottom:0.25rem;">What "Least Squares" &amp; Robust SEs Actually Do</h2>
+            </div>
+            <button id="btn-resample" class="btn btn-secondary btn-sm" type="button">↻ Resample Noise</button>
+          </div>
+          <p style="color:var(--ink-muted);margin-top:0;font-size:0.94rem;">
+            Drag the sliders below. Turn on <strong>Squared-Error Boxes</strong> to see what OLS minimizes, then crank up <strong>Heteroskedasticity</strong> to watch conventional vs. HC1 robust standard errors diverge while the slope stays untouched.
+          </p>
+
+          <div class="sandbox-grid">
+            <div class="controls-panel">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>True Slope (β₁)</span>
+                  <span class="control-val" id="val-slope">-3.5</span>
+                </div>
+                <input id="sl-slope" type="range" min="-6" max="6" step="0.5" value="-3.5">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Noise Level (σ)</span>
+                  <span class="control-val" id="val-noise">5.5</span>
+                </div>
+                <input id="sl-noise" type="range" min="1" max="15" step="0.5" value="5.5">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Sample Size (N)</span>
+                  <span class="control-val" id="val-n">24</span>
+                </div>
+                <input id="sl-n" type="range" min="12" max="50" step="2" value="24">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Heteroskedasticity (Fan)</span>
+                  <span class="control-val" id="val-het">0%</span>
+                </div>
+                <input id="sl-het" type="range" min="0" max="100" step="5" value="0">
+              </div>
+
+              <label class="check-row">
+                <input id="chk-squares" type="checkbox" checked>
+                <span>Show squared errors (y − ŷ)²</span>
+              </label>
+
+              <label class="check-row">
+                <input id="chk-outlier" type="checkbox">
+                <span>Add South-Africa-style outlier</span>
+              </label>
+            </div>
+
+            <div>
+              <div class="chart-stage">
+                <svg id="svg-ols" viewBox="0 0 600 350" role="img" aria-label="Interactive OLS regression chart"></svg>
+              </div>
+              <div class="grid-4" style="margin-top:0.85rem;">
+                <div class="metric-card">
+                  <div class="metric-label">OLS Slope β̂₁</div>
+                  <div class="metric-value" id="m-ols-b1">—</div>
+                  <div class="metric-sub" id="m-ols-b1-sub">Same under HC1</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">OLS Std. Error</div>
+                  <div class="metric-value" id="m-ols-se">—</div>
+                  <div class="metric-sub">Assumes flat variance</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">Robust HC1 SE</div>
+                  <div class="metric-value" id="m-ols-hc1" style="color:var(--teal);">—</div>
+                  <div class="metric-sub" id="m-ols-hc1-sub">Allows fan spread</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">R-Squared</div>
+                  <div class="metric-value" id="m-ols-r2">—</div>
+                  <div class="metric-sub" id="m-ols-n-sub">N = 24</div>
+                </div>
+              </div>
+              <div id="ols-insight" class="callout" style="margin-top:0.9rem;margin-bottom:0;font-size:0.9rem;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             LAB 2: REAL BUAD 405 16-COUNTRY DATA (CLICK TO TOGGLE COUNTRIES!)
+             ================================================================ -->
+        <section id="lab-real" class="card" style="margin-bottom:1.75rem;">
+          <span class="eyebrow" style="margin-bottom:0.2rem;">Interactive Lab 02 · Real BUAD 405 Dataset (country_context_2020.csv)</span>
+          <h2 style="margin-bottom:0.35rem;">Click Any Country to Test Influential Points &amp; Log Scaling</h2>
+          <p style="color:var(--ink-muted);margin-top:0;font-size:0.94rem;">
+            This is the exact 16-country World Bank 2020 dataset from Tutorial 2. <strong>Egypt (EGY)</strong> is ringed in gold. <strong>Click any country dot</strong> directly on the chart (or use the quick toggles) to see how South Africa or Nigeria shifts Model 1 and Model 2 live—then switch to <strong>Life Expectancy</strong> to preview the live Rhyme Check.
+          </p>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <div class="toggle-pills" role="group" aria-label="Outcome selector">
+              <button class="toggle-pill active" id="btn-y-yu" type="button">Youth Unemployment (%) · Main</button>
+              <button class="toggle-pill" id="btn-y-le" type="button">Life Expectancy (yrs) · Rhyme Check</button>
+            </div>
+            <div class="toggle-pills" role="group" aria-label="X-axis scale selector">
+              <button class="toggle-pill active" id="btn-x-log" type="button">Log GDP per capita</button>
+              <button class="toggle-pill" id="btn-x-raw" type="button">Raw GDP ($ PPP)</button>
+            </div>
+          </div>
+
+          <div class="chart-stage">
+            <svg id="svg-real" viewBox="0 0 700 380" role="img" aria-label="Real 16-country BUAD 405 scatter plot"></svg>
+            <div id="real-tooltip" class="tooltip"></div>
+          </div>
+
+          <div class="country-chip-row">
+            <button class="btn btn-secondary btn-sm" id="btn-toggle-zaf" type="button">Toggle South Africa (ZAF)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-toggle-nga" type="button">Toggle Nigeria (NGA)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-toggle-jor" type="button">Toggle Jordan (JOR)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-reset-countries" type="button">Reset All 16 Countries</button>
+          </div>
+
+          <div id="real-level-log-banner" class="callout callout-gold" style="margin-top:1rem;font-size:0.92rem;"></div>
+
+          <div class="table-wrap" style="margin-top:0.95rem;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Specification (<span id="tbl-active-n">N = 16</span>)</th>
+                  <th>Focal Slope β̂₁</th>
+                  <th>OLS SE</th>
+                  <th>HC1 Robust SE</th>
+                  <th>R²</th>
+                  <th>RMSE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Model 1:</strong> Simple (<code>Y ~ X</code>)</td>
+                  <td class="mono" id="t-m1-b1">—</td>
+                  <td class="mono" id="t-m1-se">—</td>
+                  <td class="mono" id="t-m1-hc1" style="color:var(--teal);font-weight:600;">—</td>
+                  <td class="mono" id="t-m1-r2">—</td>
+                  <td class="mono" id="t-m1-rmse">—</td>
+                </tr>
+                <tr>
+                  <td><strong>Model 2:</strong> + <code>education_enrolment</code> + <code>internet_use</code></td>
+                  <td class="mono" id="t-m2-b1" style="font-weight:700;">—</td>
+                  <td class="mono" id="t-m2-se">—</td>
+                  <td class="mono" id="t-m2-hc1" style="color:var(--teal);font-weight:600;">—</td>
+                  <td class="mono" id="t-m2-r2">—</td>
+                  <td class="mono" id="t-m2-rmse">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:0.85rem;font-size:0.86rem;color:var(--ink-muted);" id="cooks-summary"></div>
+        </section>
+
+        <!-- ================================================================
+             LAB 3: OMITTED-VARIABLE BIAS & CAUSAL DAG
+             ================================================================ -->
+        <section id="lab-ovb" class="card" style="margin-bottom:1.75rem;">
+          <span class="eyebrow" style="margin-bottom:0.2rem;">Interactive Lab 03 · Omitted-Variable Bias (OVB)</span>
+          <h2 style="margin-bottom:0.35rem;">Why Adding Controls Nearly Tripled Our Slope</h2>
+          <p style="color:var(--ink-muted);margin-top:0;font-size:0.94rem;">
+            In our 16-country data, adding <code>education_enrolment</code> and <code>internet_use</code> moved the slope on <code>log_gdp_pc_ppp</code> from <strong>-4.31</strong> to <strong>-12.70</strong>. Why? Because an omitted variable <strong>U</strong> that pushes both <strong>X</strong> and <strong>Y</strong> opens a coral "backdoor path" that contaminates the simple OLS slope.
+          </p>
+
+          <div class="sandbox-grid">
+            <div class="controls-panel">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>True Direct Slope (X → Y)</span>
+                  <span class="control-val" id="val-ovb-true">-12.7</span>
+                </div>
+                <input id="sl-ovb-true" type="range" min="-18" max="6" step="0.5" value="-12.7">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>U → Log GDP link (γ)</span>
+                  <span class="control-val" id="val-ovb-ux">+0.80</span>
+                </div>
+                <input id="sl-ovb-ux" type="range" min="-1.5" max="1.5" step="0.1" value="0.8">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>U → Youth Unemp link (δ)</span>
+                  <span class="control-val" id="val-ovb-uy">+10.5</span>
+                </div>
+                <input id="sl-ovb-uy" type="range" min="-15" max="15" step="0.5" value="10.5">
+              </div>
+
+              <label class="check-row" style="margin-top:0.95rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+                <input id="chk-control-u" type="checkbox">
+                <span><strong>Control for U</strong> (include in Model 2)</span>
+              </label>
+            </div>
+
+            <div>
+              <div class="chart-stage" style="padding:0.5rem;">
+                <svg id="svg-dag" viewBox="0 0 560 220" role="img" aria-label="Omitted variable bias causal DAG"></svg>
+              </div>
+              <div class="card-subtle" style="margin-top:0.9rem;">
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <span>True Direct Path (X → Y)</span>
+                    <span class="mono" id="ovb-txt-true">-12.70</span>
+                  </div>
+                  <div class="bar-track"><div id="bar-true" class="bar-fill" style="background:var(--teal);"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <span>Omitted-Variable Bias (γ × δ)</span>
+                    <span class="mono" id="ovb-txt-bias" style="color:var(--coral);">+8.40</span>
+                  </div>
+                  <div class="bar-track"><div id="bar-bias" class="bar-fill" style="background:var(--coral);"></div></div>
+                </div>
+                <div class="bar-row" style="margin-bottom:0;">
+                  <div class="bar-label">
+                    <span id="ovb-obs-label">Observed Simple OLS Slope (Model 1)</span>
+                    <span class="mono" id="ovb-txt-obs" style="font-weight:700;">-4.30</span>
+                  </div>
+                  <div class="bar-track"><div id="bar-obs" class="bar-fill" style="background:var(--slate-accent);"></div></div>
+                </div>
+              </div>
+              <p id="ovb-note" style="font-size:0.86rem;color:var(--ink-muted);margin:0.75rem 0 0;"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             RSTUDIO CODE BRIDGE
+             ================================================================ -->
+        <section id="r-bridge" class="card" style="margin-bottom:1.75rem;">
+          <span class="eyebrow" style="margin-bottom:0.2rem;">Section 04 · Reproducible RStudio Bridge</span>
+          <h2 style="margin-bottom:0.35rem;">Reproducing Everything Above in RStudio</h2>
+          <p style="color:var(--ink-muted);margin-top:0;font-size:0.92rem;">
+            Every number you just explored interactively comes directly from these clean tidyverse lines inside <code>BUAD405.Rproj</code>:
+          </p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>tutorials/tutorial02_linear_regression/tutorial02_starter.R (Core Pattern)</span>
+              <button class="copy-btn" id="btn-copy-r" type="button">Copy R Snippet</button>
+            </div>
+            <pre id="r-snippet">library(dplyr); library(readr); library(lmtest); library(sandwich)
+
+# 1. Load the 16-country 2020 snapshot and create log GDP per capita
+dat &lt;- read_csv("data/tutorial02_linear_regression/country_context_2020.csv", show_col_types = FALSE) |&gt;
+  mutate(log_gdp_pc_ppp = log(gdp_per_capita_ppp))
+
+# 2. Estimate Model 1 (simple) and Model 2 (with education &amp; internet controls)
+m1 &lt;- lm(youth_unemployment ~ log_gdp_pc_ppp, data = dat)
+m2 &lt;- lm(youth_unemployment ~ log_gdp_pc_ppp + education_enrolment + internet_use, data = dat)
+
+# 3. Compare conventional vs. heteroskedasticity-robust (HC1) standard errors
+coeftest(m2)                                        # conventional OLS SEs
+coeftest(m2, vcov = vcovHC(m2, type = "HC1"))       # robust HC1 SEs (same slopes!)
+
+# 4. Inspect top influential countries (Cook's Distance) without deleting them
+dat |&gt; mutate(cooks_d = cooks.distance(m2)) |&gt; arrange(desc(cooks_d)) |&gt; head(5)</pre>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             COMMON TRAPS & WORKED POLICY BRIEF
+             ================================================================ -->
+        <section id="traps" class="card">
+          <span class="eyebrow" style="margin-bottom:0.2rem;">Section 05 · Critical Econometric Judgment</span>
+          <h2 style="margin-bottom:0.65rem;">What This Result Does NOT Mean</h2>
+          <ul class="trap-list">
+            <li class="trap-item">
+              <strong>Trap 1 — "A 10% rise in GDP cuts youth unemployment by 1.21%."</strong><br>
+              Wrong units! Youth unemployment is already in percent, so the change is <strong>-1.21 percentage points</strong> (e.g., from 20.0% to 18.79%).
+            </li>
+            <li class="trap-item">
+              <strong>Trap 2 — "Higher GDP causes lower youth unemployment."</strong><br>
+              No. Even Model 2 is an observational 16-country cross-section from COVID-era 2020. Unobserved labor-market institutions, demographics, and informal-sector shares still confound the relationship.
+            </li>
+            <li class="trap-item">
+              <strong>Trap 3 — "HC1 robust standard errors fix bias in the slope."</strong><br>
+              Robust SEs only correct uncertainty (SEs, t-stats, CIs) for non-constant error variance; they never change β̂₁ or solve omitted-variable bias.
+            </li>
+            <li class="trap-item">
+              <strong>Trap 4 — "South Africa is an outlier, so delete it."</strong><br>
+              South Africa (59.6%) and Nigeria (low secondary enrolment, high leverage) are real economies. Keep them in your main specification and report a sensitivity check alongside it.
+            </li>
+          </ul>
+
+          <hr class="divider" style="margin:1.5rem 0;">
+
+          <h3>Worked Example: Policy Brief That Earns Full Marks</h3>
+          <div class="card-subtle" style="font-size:0.93rem;color:var(--ink);">
+            "Across 16 economies in 2020, higher GDP per capita is only weakly linked to lower youth unemployment in a simple regression (-0.41 percentage points per 10% higher GDP; HC1 SE = 3.48, R² = 0.06). Once we hold secondary school enrolment and internet use constant, the negative association strengthens to roughly <strong>-1.21 percentage points per 10% higher GDP per capita</strong> (β̂₁ = -12.70, HC1 SE = 5.88, R² = 0.29). However, these estimates are sensitive to influential economies—excluding South Africa reduces the slope to -9.00—and reflect a small COVID-year cross-section rather than a causal effect. Policymakers should treat this as descriptive evidence; a next step is panel data with country and year fixed effects across 60+ countries."
+          </div>
+          <details class="rubric-box">
+            <summary>Why this 115-word brief passes every BUAD 405 rubric check</summary>
+            <ul style="margin:0.5rem 0 0;padding-left:1.2rem;font-size:0.86rem;color:var(--ink-muted);">
+              <li>Uses <strong>percentage points</strong>, not percent, for a level–log model.</li>
+              <li>States sample size (<code>16 economies</code>) and period (<code>2020</code>, COVID context).</li>
+              <li>Reports uncertainty (HC1 SE) and sensitivity to South Africa instead of hiding it.</li>
+              <li>Avoids causal verbs completely and names a concrete next design (panel fixed effects).</li>
+            </ul>
+          </details>
+        </section>
+
+      </div>
+
+      <!-- ================================================================
+           STICKY RIGHT SIDEBAR
+           ================================================================ -->
+      <aside class="sticky-rail">
+        <div class="card" style="padding:1.25rem;">
+          <span class="eyebrow" style="margin-bottom:0.4rem;">You Will Master</span>
+          <ul style="margin:0;padding-left:1.1rem;font-size:0.87rem;color:var(--ink-muted);display:grid;gap:0.42rem;">
+            <li>Visualizing least-squares residuals</li>
+            <li>Reading level–log slopes in <strong>percentage points</strong></li>
+            <li>Seeing why controls shift β̂₁ (OVB)</li>
+            <li>Comparing OLS vs. HC1 robust SEs</li>
+            <li>Testing Cook's D without silent deletion</li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding:1.25rem;">
+          <span class="eyebrow" style="margin-bottom:0.4rem;">Tutorial 2 Files</span>
+          <div style="display:grid;gap:0.5rem;">
+            <a class="btn btn-primary btn-sm" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/blob/main/tutorials/tutorial02_linear_regression/tutorial02_starter.R" target="_blank" rel="noopener">Open Starter Script (.R) ↗</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/blob/main/tutorials/tutorial02_linear_regression/tutorial02_cheatsheet.md" target="_blank" rel="noopener">1-Page Cheat Sheet ↗</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/blob/main/ta-guides/TA_Guide_Tutorial02_Linear_Regression.md" target="_blank" rel="noopener">TA 50-Min Runbook ↗</a>
+          </div>
+        </div>
+
+        <div class="card-subtle">
+          <span class="eyebrow" style="margin-bottom:0.35rem;">Stuck on an R Error?</span>
+          <p style="font-size:0.85rem;color:var(--ink-muted);margin:0 0 0.7rem;">
+            Paste your RStudio Console error into the BUAD 405 Socratic Tutor for a 1-step hint—without spoiling the lab.
+          </p>
+          <a class="btn btn-secondary btn-sm" href="../tutor.html">Open AI Tutor Setup →</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    BUAD 405 Applied Econometrics · Tutorial 2 Interactive Lab · Data: World Bank WDI &amp; ILOSTAT (2020)
+  </footer>
+
+  <script>
+    // =========================================================================
+    // LINEAR ALGEBRA ENGINE (Exact OLS, HC1 Robust SEs, Hat Matrix & Cook's D)
+    // =========================================================================
+    function transpose(A) {
+      return A[0].map((_, j) => A.map(row => row[j]));
+    }
+    function matmul(A, B) {
+      const m = A.length, n = B[0].length, p = B.length;
+      const out = Array.from({ length: m }, () => new Array(n).fill(0));
+      for (let i = 0; i < m; i++) {
+        for (let k = 0; k < p; k++) {
+          const aik = A[i][k];
+          for (let j = 0; j < n; j++) out[i][j] += aik * B[k][j];
+        }
+      }
+      return out;
+    }
+    function invertMatrix(M) {
+      const n = M.length;
+      const A = M.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+      for (let col = 0; col < n; col++) {
+        let piv = col;
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+        }
+        [A[col], A[piv]] = [A[piv], A[col]];
+        const div = A[col][col];
+        if (Math.abs(div) < 1e-12) return null;
+        for (let c = 0; c < 2 * n; c++) A[col][c] /= div;
+        for (let r = 0; r < n; r++) {
+          if (r === col) continue;
+          const factor = A[r][col];
+          for (let c = 0; c < 2 * n; c++) A[r][c] -= factor * A[col][c];
+        }
+      }
+      return A.map(row => row.slice(n));
+    }
+    function runOLS(X, y) {
+      const n = X.length, k = X[0].length;
+      if (n <= k) return null;
+      const Xt = transpose(X);
+      const XtX_inv = invertMatrix(matmul(Xt, X));
+      if (!XtX_inv) return null;
+      const Xty = Xt.map(row => [row.reduce((s, v, i) => s + v * y[i], 0)]);
+      const b = matmul(XtX_inv, Xty).map(r => r[0]);
+      const yhat = X.map(row => row.reduce((s, v, j) => s + v * b[j], 0));
+      const e = y.map((yi, i) => yi - yhat[i]);
+      const sse = e.reduce((s, ei) => s + ei * ei, 0);
+      const ybar = y.reduce((s, yi) => s + yi, 0) / n;
+      const sst = y.reduce((s, yi) => s + (yi - ybar) ** 2, 0);
+      const r2 = sst > 0 ? 1 - sse / sst : 0;
+      const s2 = sse / (n - k);
+      const rmse = Math.sqrt(s2);
+      const seOls = b.map((_, j) => Math.sqrt(Math.max(0, s2 * XtX_inv[j][j])));
+
+      // HC1 sandwich: (n / (n - k)) * (X'X)^-1 * (X' diag(e^2) X) * (X'X)^-1
+      const meat = Array.from({ length: k }, (_, i) =>
+        Array.from({ length: k }, (_, j) => {
+          let sum = 0;
+          for (let m = 0; m < n; m++) sum += Xt[i][m] * Xt[j][m] * e[m] * e[m];
+          return sum;
+        })
+      );
+      const vcovHC1 = matmul(matmul(XtX_inv, meat), XtX_inv);
+      const scale = n / (n - k);
+      const seHC1 = b.map((_, j) => Math.sqrt(Math.max(0, scale * vcovHC1[j][j])));
+
+      // Hat diagonals & Cook's Distance
+      const cooks = X.map((xi, i) => {
+        const hi = matmul(matmul([xi], XtX_inv), xi.map(v => [v]))[0][0];
+        const denom = (1 - hi) ** 2;
+        return denom > 1e-10 ? (e[i] * e[i] / (k * s2)) * (hi / denom) : 0;
+      });
+
+      return { b, seOls, seHC1, r2, rmse, n, k, yhat, e, cooks };
+    }
+
+    // =========================================================================
+    // LAB 1: SYNTHETIC OLS, SQUARED ERRORS & HETEROSKEDASTICITY SANDBOX
+    // =========================================================================
+    let seed = 42;
+    function seededRand() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    }
+    function seededNormal() {
+      const u1 = Math.max(1e-7, seededRand());
+      const u2 = seededRand();
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    }
+
+    let baseSample = [];
+    function generateBaseSample() {
+      baseSample = [];
+      for (let i = 0; i < 50; i++) {
+        const x = 1 + (i + 0.5) / 50 * 9 + (seededRand() - 0.5) * 0.35;
+        const z = seededNormal();
+        baseSample.push({ x: Math.max(0.8, Math.min(10.2, x)), z });
+      }
+    }
+    generateBaseSample();
+
+    function renderLab1() {
+      const trueSlope = parseFloat(document.getElementById('sl-slope').value);
+      const noise = parseFloat(document.getElementById('sl-noise').value);
+      const n = parseInt(document.getElementById('sl-n').value, 10);
+      const het = parseFloat(document.getElementById('sl-het').value) / 100;
+      const showSquares = document.getElementById('chk-squares').checked;
+      const addOutlier = document.getElementById('chk-outlier').checked;
+
+      document.getElementById('val-slope').textContent = (trueSlope >= 0 ? '+' : '') + trueSlope.toFixed(1);
+      document.getElementById('val-noise').textContent = noise.toFixed(1);
+      document.getElementById('val-n').textContent = n;
+      document.getElementById('val-het').textContent = Math.round(het * 100) + '%';
+
+      const intercept = 42 - trueSlope * 5.5;
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const idx = Math.floor(i * (50 / n));
+        const { x, z } = baseSample[idx];
+        // Heteroskedasticity scales SD with x (fan shape)
+        const localSd = noise * (1 - 0.65 * het + 1.8 * het * ((x - 1) / 9));
+        const y = intercept + trueSlope * x + z * localSd;
+        pts.push({ x, y, outlier: false });
+      }
+
+      const fitBase = runOLS(pts.map(p => [1, p.x]), pts.map(p => p.y));
+      if (addOutlier) {
+        pts.push({ x: 2.1, y: intercept + trueSlope * 2.1 + 38, outlier: true });
+      }
+      const fit = runOLS(pts.map(p => [1, p.x]), pts.map(p => p.y));
+
+      // Metrics
+      document.getElementById('m-ols-b1').textContent = fit.b[1].toFixed(2);
+      document.getElementById('m-ols-se').textContent = fit.seOls[1].toFixed(2);
+      document.getElementById('m-ols-hc1').textContent = fit.seHC1[1].toFixed(2);
+      document.getElementById('m-ols-r2').textContent = fit.r2.toFixed(3);
+      document.getElementById('m-ols-n-sub').textContent = `N = ${pts.length}${addOutlier ? ' (+1 outlier)' : ''}`;
+
+      const ratio = fit.seHC1[1] / fit.seOls[1];
+      document.getElementById('m-ols-hc1-sub').textContent =
+        Math.abs(ratio - 1) > 0.12
+          ? `${ratio > 1 ? '+' : ''}${Math.round((ratio - 1) * 100)}% vs OLS SE`
+          : 'Close to OLS SE';
+
+      // Dynamic plain-English insight
+      const insightEl = document.getElementById('ols-insight');
+      if (addOutlier) {
+        insightEl.className = 'callout callout-coral';
+        insightEl.innerHTML = `<div class="callout-title">Outlier leverage in action</div>
+          <p>Adding one South-Africa-style point pulled the slope from <strong>${fitBase.b[1].toFixed(2)}</strong> (dashed line) to <strong>${fit.b[1].toFixed(2)}</strong> (solid coral line). In applied econometrics, we inspect and report both rather than deleting points silently.</p>`;
+      } else if (het >= 0.45) {
+        insightEl.className = 'callout callout-gold';
+        insightEl.innerHTML = `<div class="callout-title">Heteroskedasticity (fan-shaped spread) detected</div>
+          <p>Look at the right side of the chart: residuals fan out as X increases. Notice that <strong>β̂₁ = ${fit.b[1].toFixed(2)} is identical</strong> under both OLS and HC1, while the <strong>Robust HC1 SE (${fit.seHC1[1].toFixed(2)})</strong> adjusts uncertainty relative to conventional OLS (${fit.seOls[1].toFixed(2)}).</p>`;
+      } else {
+        insightEl.className = 'callout';
+        insightEl.innerHTML = `<div class="callout-title">Ordinary Least Squares (OLS)</div>
+          <p>OLS picks the unique line that minimizes the total area of the translucent squared-error boxes. Try increasing <strong>Sample Size (N)</strong> to watch standard errors shrink, or turn up <strong>Heteroskedasticity</strong> to see why BUAD 405 uses <code>vcovHC(..., type = "HC1")</code>.</p>`;
+      }
+
+      // Draw SVG
+      const svg = document.getElementById('svg-ols');
+      const W = 600, H = 350, pad = { l: 50, r: 22, t: 18, b: 40 };
+      const xMin = 0.5, xMax = 10.5;
+      const ys = pts.map(p => p.y);
+      const yLo = Math.min(-5, Math.floor(Math.min(...ys) / 10) * 10 - 5);
+      const yHi = Math.max(85, Math.ceil(Math.max(...ys) / 10) * 10 + 5);
+      const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
+      const sy = y => H - pad.b - ((y - yLo) / (yHi - yLo)) * (H - pad.t - pad.b);
+
+      let html = '';
+      // Horizontal gridlines
+      for (let i = 0; i <= 4; i++) {
+        const yv = yLo + (i / 4) * (yHi - yLo);
+        const py = sy(yv);
+        html += `<line x1="${pad.l}" y1="${py}" x2="${W - pad.r}" y2="${py}" stroke="#e8e2d7" stroke-width="1"/>`;
+        html += `<text x="${pad.l - 8}" y="${py + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" fill="#6e7d87">${Math.round(yv)}</text>`;
+      }
+      // Axes
+      html += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#b8b0a2" stroke-width="1.2"/>`;
+      html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#b8b0a2" stroke-width="1.2"/>`;
+      html += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 10}" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="11.5" font-weight="600" fill="#4e5d67">Predictor X</text>`;
+      html += `<text x="15" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 15 ${(pad.t + H - pad.b) / 2})" font-family="Plus Jakarta Sans" font-size="11.5" font-weight="600" fill="#4e5d67">Outcome Y</text>`;
+
+      // Squared error boxes
+      if (showSquares) {
+        pts.forEach((p, i) => {
+          const px = sx(p.x);
+          const py = sy(p.y);
+          const pyh = sy(fit.yhat[i]);
+          const side = Math.abs(py - pyh);
+          const topY = Math.min(py, pyh);
+          const leftX = p.x > 7.5 ? px - side : px;
+          const col = p.outlier ? '#c24d34' : '#185e52';
+          html += `<rect x="${leftX}" y="${topY}" width="${side}" height="${side}" fill="${col}" fill-opacity="0.09" stroke="${col}" stroke-opacity="0.32" stroke-width="1"/>`;
+        });
+      }
+
+      // Dashed baseline line if outlier toggled
+      if (addOutlier) {
+        const y1b = fitBase.b[0] + fitBase.b[1] * xMin;
+        const y2b = fitBase.b[0] + fitBase.b[1] * xMax;
+        html += `<line x1="${sx(xMin)}" y1="${sy(y1b)}" x2="${sx(xMax)}" y2="${sy(y2b)}" stroke="#4e5d67" stroke-width="2" stroke-dasharray="6 5"/>`;
+      }
+
+      // Main fitted OLS line
+      const y1 = fit.b[0] + fit.b[1] * xMin;
+      const y2 = fit.b[0] + fit.b[1] * xMax;
+      html += `<line x1="${sx(xMin)}" y1="${sy(y1)}" x2="${sx(xMax)}" y2="${sy(y2)}" stroke="#c24d34" stroke-width="2.8"/>`;
+
+      // Points
+      pts.forEach(p => {
+        const px = sx(p.x), py = sy(p.y);
+        if (p.outlier) {
+          html += `<circle cx="${px}" cy="${py}" r="7" fill="#c24d34" stroke="#ffffff" stroke-width="2"/>`;
+          html += `<text x="${px + 10}" y="${py + 4}" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#c24d34">Outlier</text>`;
+        } else {
+          html += `<circle cx="${px}" cy="${py}" r="4.8" fill="#185e52" fill-opacity="0.88" stroke="#ffffff" stroke-width="1.4"/>`;
+        }
+      });
+
+      svg.innerHTML = html;
+    }
+
+    ['sl-slope', 'sl-noise', 'sl-n', 'sl-het', 'chk-squares', 'chk-outlier'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderLab1);
+    });
+    document.getElementById('btn-resample').addEventListener('click', () => {
+      generateBaseSample();
+      renderLab1();
+    });
+    renderLab1();
+
+    // =========================================================================
+    // LAB 2: REAL BUAD 405 16-COUNTRY WORLD BANK 2020 DATASET
+    // =========================================================================
+    const COUNTRIES = [
+      { iso: "BRA", name: "Brazil", gdp: 17327.52, yu: 30.267, edu: 103.88, net: 81.34, le: 74.51 },
+      { iso: "EGY", name: "Egypt, Arab Rep.", gdp: 15309.24, yu: 18.463, edu: 79.65, net: 71.91, le: 69.79 },
+      { iso: "FRA", name: "France", gdp: 49311.33, yu: 20.398, edu: 104.57, net: 84.71, le: 82.18 },
+      { iso: "DEU", name: "Germany", gdp: 60299.58, yu: 7.862, edu: 101.31, net: 89.81, le: 81.04 },
+      { iso: "GHA", name: "Ghana", gdp: 6412.69, yu: 6.319, edu: 74.01, net: 62.52, le: 64.31 },
+      { iso: "IND", name: "India", gdp: 7186.86, yu: 24.666, edu: 77.63, net: 43.41, le: 70.16 },
+      { iso: "JOR", name: "Jordan", gdp: 9872.31, yu: 42.458, edu: 90.20, net: 78.42, le: 75.58 },
+      { iso: "KOR", name: "Korea, Rep.", gdp: 49374.09, yu: 10.143, edu: 97.09, net: 96.51, le: 83.43 },
+      { iso: "MEX", name: "Mexico", gdp: 19728.48, yu: 8.053, edu: 102.58, net: 71.49, le: 70.45 },
+      { iso: "MAR", name: "Morocco", gdp: 8054.56, yu: 26.795, edu: 80.31, net: 84.12, le: 73.13 },
+      { iso: "NGA", name: "Nigeria", gdp: 7664.21, yu: 10.842, edu: 44.12, net: 31.89, le: 53.07 },
+      { iso: "ZAF", name: "South Africa", gdp: 13250.57, yu: 59.607, edu: 103.50, net: 72.11, le: 65.15 },
+      { iso: "TUR", name: "Turkiye", gdp: 28976.72, yu: 24.919, edu: 112.53, net: 77.67, le: 76.53 },
+      { iso: "GBR", name: "United Kingdom", gdp: 47930.55, yu: 13.365, edu: 114.62, net: 94.82, le: 80.33 },
+      { iso: "USA", name: "United States", gdp: 67406.83, yu: 14.891, edu: 100.51, net: 90.34, le: 76.98 },
+      { iso: "VNM", name: "Viet Nam", gdp: 11851.40, yu: 6.546, edu: 93.19, net: 70.30, le: 75.38 }
+    ].map(d => ({ ...d, logGdp: Math.log(d.gdp) }));
+
+    let excluded = new Set();
+    let realYKey = 'yu';      // 'yu' or 'le'
+    let realXMode = 'log';    // 'log' or 'raw'
+
+    function renderLab2() {
+      const active = COUNTRIES.filter(c => !excluded.has(c.iso));
+      const yVals = active.map(c => c[realYKey]);
+      const xVals = active.map(c => realXMode === 'log' ? c.logGdp : c.gdp / 1000); // raw in $ thousands for clean slope
+
+      const m1 = runOLS(xVals.map(x => [1, x]), yVals);
+      const m2 = runOLS(active.map((c, i) => [1, xVals[i], c.edu, c.net]), yVals);
+
+      // Update Table
+      document.getElementById('tbl-active-n').textContent = `N = ${active.length}`;
+      if (m1) {
+        document.getElementById('t-m1-b1').textContent = m1.b[1].toFixed(3);
+        document.getElementById('t-m1-se').textContent = m1.seOls[1].toFixed(3);
+        document.getElementById('t-m1-hc1').textContent = m1.seHC1[1].toFixed(3);
+        document.getElementById('t-m1-r2').textContent = m1.r2.toFixed(3);
+        document.getElementById('t-m1-rmse').textContent = m1.rmse.toFixed(2);
+      }
+      if (m2) {
+        document.getElementById('t-m2-b1').textContent = m2.b[1].toFixed(3);
+        document.getElementById('t-m2-se').textContent = m2.seOls[1].toFixed(3);
+        document.getElementById('t-m2-hc1').textContent = m2.seHC1[1].toFixed(3);
+        document.getElementById('t-m2-r2').textContent = m2.r2.toFixed(3);
+        document.getElementById('t-m2-rmse').textContent = m2.rmse.toFixed(2);
+      }
+
+      // Level-log plain-English translator banner
+      const banner = document.getElementById('real-level-log-banner');
+      if (m2 && realXMode === 'log') {
+        const eff10 = m2.b[1] * Math.log(1.10);
+        const unit = realYKey === 'yu' ? 'percentage points (NOT percent!)' : 'years of life expectancy';
+        const outcomeName = realYKey === 'yu' ? 'youth unemployment' : 'life expectancy';
+        banner.innerHTML = `<div class="callout-title">Live Plain-English Interpretation (Model 2 · Level–Log)</div>
+          <p>Holding secondary enrolment and internet use constant across these <strong>${active.length} countries</strong>, a <strong>+10% higher GDP per capita</strong> is associated with <strong>${eff10 >= 0 ? '+' : ''}${eff10.toFixed(2)} ${unit}</strong> in ${outcomeName} <code>(β̂₁ × ln(1.10) = ${m2.b[1].toFixed(2)} × 0.0953)</code>.</p>`;
+      } else if (m2) {
+        const unit = realYKey === 'yu' ? 'percentage points' : 'years';
+        banner.innerHTML = `<div class="callout-title">Raw GDP Scale ($1,000s PPP) — Notice the Skew!</div>
+          <p>On raw GDP per capita, countries cluster tightly on the left ($6k–$20k) while Europe/USA stretch far right ($48k–$67k). Every +$1,000 GDP per capita is associated with <strong>${m2.b[1] >= 0 ? '+' : ''}${m2.b[1].toFixed(3)} ${unit}</strong>. Switch back to <strong>Log GDP</strong> to see why economists take logs.</p>`;
+      }
+
+      // Cook's D ranking (Model 2)
+      let cooksMap = {};
+      if (m2) {
+        const ranked = active.map((c, i) => ({ iso: c.iso, name: c.name, d: m2.cooks[i] }))
+          .sort((a, b) => b.d - a.d);
+        ranked.forEach(r => { cooksMap[r.iso] = r.d; });
+        const top3 = ranked.slice(0, 3)
+          .map(r => `<strong>${r.name} (${r.iso})</strong>: ${r.d.toFixed(3)}`)
+          .join(' · ');
+        const exclTxt = excluded.size > 0
+          ? ` | Currently excluded: <span style="color:var(--coral);font-weight:600;">${Array.from(excluded).join(', ')}</span>`
+          : '';
+        document.getElementById('cooks-summary').innerHTML =
+          `Top Cook's Distance in Model 2 (threshold 4/N = ${(4 / active.length).toFixed(2)}): ${top3}${exclTxt}`;
+      }
+
+      // Draw Real Data SVG
+      const svg = document.getElementById('svg-real');
+      const W = 700, H = 380, pad = { l: 58, r: 28, t: 22, b: 48 };
+      const allX = COUNTRIES.map(c => realXMode === 'log' ? c.logGdp : c.gdp / 1000);
+      const xMin = realXMode === 'log' ? 8.5 : 0;
+      const xMax = realXMode === 'log' ? 11.4 : 74;
+      const yMin = realYKey === 'yu' ? 0 : 48;
+      const yMax = realYKey === 'yu' ? 66 : 88;
+
+      const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
+      const sy = y => H - pad.b - ((y - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+      let html = '';
+      // Gridlines
+      const ySteps = realYKey === 'yu' ? [0, 15, 30, 45, 60] : [50, 60, 70, 80];
+      ySteps.forEach(yv => {
+        const py = sy(yv);
+        html += `<line x1="${pad.l}" y1="${py}" x2="${W - pad.r}" y2="${py}" stroke="#e8e2d7" stroke-width="1"/>`;
+        html += `<text x="${pad.l - 9}" y="${py + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#6e7d87">${yv}${realYKey === 'yu' ? '%' : ''}</text>`;
+      });
+
+      const xTicks = realXMode === 'log' ? [8.8, 9.4, 10.0, 10.6, 11.2] : [10, 20, 30, 40, 50, 60, 70];
+      xTicks.forEach(xv => {
+        const px = sx(xv);
+        html += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${H - pad.b}" stroke="#f0ebe2" stroke-width="1"/>`;
+        html += `<text x="${px}" y="${H - pad.b + 18}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#6e7d87">${realXMode === 'log' ? xv.toFixed(1) : '$' + xv + 'k'}</text>`;
+      });
+
+      // Axes
+      html += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#b8b0a2" stroke-width="1.3"/>`;
+      html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#b8b0a2" stroke-width="1.3"/>`;
+      html += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 10}" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#4e5d67">${realXMode === 'log' ? 'Natural Log of GDP per Capita (PPP, 2020)' : 'GDP per Capita, PPP ($ thousands, 2020)'}</text>`;
+      html += `<text x="16" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(pad.t + H - pad.b) / 2})" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#4e5d67">${realYKey === 'yu' ? 'Youth Unemployment Rate (%)' : 'Life Expectancy at Birth (Years)'}</text>`;
+
+      // Full-sample baseline line (dashed) if any country is excluded
+      if (excluded.size > 0) {
+        const fullX = COUNTRIES.map(c => [1, realXMode === 'log' ? c.logGdp : c.gdp / 1000]);
+        const fullFit = runOLS(fullX, COUNTRIES.map(c => c[realYKey]));
+        if (fullFit) {
+          const ly1 = fullFit.b[0] + fullFit.b[1] * xMin;
+          const ly2 = fullFit.b[0] + fullFit.b[1] * xMax;
+          html += `<line x1="${sx(xMin)}" y1="${sy(ly1)}" x2="${sx(xMax)}" y2="${sy(ly2)}" stroke="#8d99a0" stroke-width="2" stroke-dasharray="6 5"/>`;
+        }
+      }
+
+      // Active Model 1 OLS line
+      if (m1) {
+        const ly1 = m1.b[0] + m1.b[1] * xMin;
+        const ly2 = m1.b[0] + m1.b[1] * xMax;
+        html += `<line x1="${sx(xMin)}" y1="${sy(ly1)}" x2="${sx(xMax)}" y2="${sy(ly2)}" stroke="#c24d34" stroke-width="2.8"/>`;
+      }
+
+      // Country points
+      COUNTRIES.forEach(c => {
+        const xv = realXMode === 'log' ? c.logGdp : c.gdp / 1000;
+        const px = sx(xv);
+        const py = sy(c[realYKey]);
+        const isExcl = excluded.has(c.iso);
+        const isEgy = c.iso === 'EGY';
+        const isHighCook = !isExcl && cooksMap[c.iso] > (4 / active.length);
+
+        let fill = '#185e52';
+        let stroke = '#ffffff';
+        let r = 6.2;
+        if (isExcl) { fill = '#f7f5f0'; stroke = '#9aa6ad'; r = 5.8; }
+        else if (isEgy) { fill = '#b57b18'; stroke = '#172126'; r = 7.6; }
+        else if (isHighCook) { fill = '#c24d34'; stroke = '#ffffff'; r = 7.0; }
+
+        html += `<circle class="country-dot" data-iso="${c.iso}" cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isExcl ? 2 : 1.8}" ${isExcl ? 'stroke-dasharray="3 2"' : ''}/>`;
+        const dy = (c.iso === 'FRA' || c.iso === 'GBR' || c.iso === 'MEX') ? 16 : -10;
+        html += `<text x="${px}" y="${py + dy}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.2" font-weight="${isEgy || isHighCook ? '700' : '500'}" fill="${isExcl ? '#9aa6ad' : (isEgy ? '#8c5d0c' : (isHighCook ? '#a63b24' : '#35434c'))}" style="pointer-events:none;">${c.iso}</text>`;
+      });
+
+      svg.innerHTML = html;
+
+      // Bind hover & click events
+      const tooltip = document.getElementById('real-tooltip');
+      const stage = svg.parentElement;
+      svg.querySelectorAll('.country-dot').forEach(dot => {
+        const iso = dot.dataset.iso;
+        const c = COUNTRIES.find(d => d.iso === iso);
+        dot.addEventListener('click', () => {
+          if (excluded.has(iso)) excluded.delete(iso);
+          else if (COUNTRIES.length - excluded.size > 5) excluded.add(iso);
+          renderLab2();
+        });
+        dot.addEventListener('mouseenter', e => {
+          const cd = cooksMap[iso] !== undefined ? cooksMap[iso].toFixed(3) : 'Excluded';
+          tooltip.innerHTML = `<strong>${c.name} (${c.iso})</strong><br>
+            GDP/cap: $${Math.round(c.gdp).toLocaleString()} (log ${c.logGdp.toFixed(2)})<br>
+            Youth Unemp: ${c.yu.toFixed(1)}% · Life Exp: ${c.le.toFixed(1)}y<br>
+            Sec. Enrol: ${c.edu.toFixed(1)}% · Internet: ${c.net.toFixed(1)}%<br>
+            Model 2 Cook's D: <strong>${cd}</strong><br>
+            <em style="color:#b8d4ce;">Click dot to ${excluded.has(iso) ? 're-include' : 'exclude'}</em>`;
+          tooltip.style.opacity = '1';
+        });
+        dot.addEventListener('mousemove', e => {
+          const rect = stage.getBoundingClientRect();
+          let left = e.clientX - rect.left + 14;
+          if (left + 230 > rect.width) left = e.clientX - rect.left - 245;
+          let top = e.clientY - rect.top - 12;
+          tooltip.style.left = left + 'px';
+          tooltip.style.top = Math.max(8, top) + 'px';
+        });
+        dot.addEventListener('mouseleave', () => { tooltip.style.opacity = '0'; });
+      });
+    }
+
+    document.getElementById('btn-y-yu').addEventListener('click', () => {
+      realYKey = 'yu';
+      document.getElementById('btn-y-yu').classList.add('active');
+      document.getElementById('btn-y-le').classList.remove('active');
+      renderLab2();
+    });
+    document.getElementById('btn-y-le').addEventListener('click', () => {
+      realYKey = 'le';
+      document.getElementById('btn-y-le').classList.add('active');
+      document.getElementById('btn-y-yu').classList.remove('active');
+      renderLab2();
+    });
+    document.getElementById('btn-x-log').addEventListener('click', () => {
+      realXMode = 'log';
+      document.getElementById('btn-x-log').classList.add('active');
+      document.getElementById('btn-x-raw').classList.remove('active');
+      renderLab2();
+    });
+    document.getElementById('btn-x-raw').addEventListener('click', () => {
+      realXMode = 'raw';
+      document.getElementById('btn-x-raw').classList.add('active');
+      document.getElementById('btn-x-log').classList.remove('active');
+      renderLab2();
+    });
+    function toggleIso(iso) {
+      if (excluded.has(iso)) excluded.delete(iso);
+      else excluded.add(iso);
+      renderLab2();
+    }
+    document.getElementById('btn-toggle-zaf').addEventListener('click', () => toggleIso('ZAF'));
+    document.getElementById('btn-toggle-nga').addEventListener('click', () => toggleIso('NGA'));
+    document.getElementById('btn-toggle-jor').addEventListener('click', () => toggleIso('JOR'));
+    document.getElementById('btn-reset-countries').addEventListener('click', () => {
+      excluded.clear();
+      renderLab2();
+    });
+    renderLab2();
+
+    // =========================================================================
+    // LAB 3: OMITTED-VARIABLE BIAS (OVB) INTERACTIVE DAG
+    // =========================================================================
+    function renderOVB() {
+      const bTrue = parseFloat(document.getElementById('sl-ovb-true').value);
+      const gamma = parseFloat(document.getElementById('sl-ovb-ux').value);
+      const delta = parseFloat(document.getElementById('sl-ovb-uy').value);
+      const controlled = document.getElementById('chk-control-u').checked;
+
+      document.getElementById('val-ovb-true').textContent = (bTrue >= 0 ? '+' : '') + bTrue.toFixed(1);
+      document.getElementById('val-ovb-ux').textContent = (gamma >= 0 ? '+' : '') + gamma.toFixed(2);
+      document.getElementById('val-ovb-uy').textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1);
+
+      const bias = controlled ? 0 : gamma * delta;
+      const observed = bTrue + bias;
+
+      document.getElementById('ovb-txt-true').textContent = (bTrue >= 0 ? '+' : '') + bTrue.toFixed(2);
+      document.getElementById('ovb-txt-bias').textContent = controlled ? '0.00 (Blocked)' : ((bias >= 0 ? '+' : '') + bias.toFixed(2));
+      document.getElementById('ovb-txt-obs').textContent = (observed >= 0 ? '+' : '') + observed.toFixed(2);
+      document.getElementById('ovb-obs-label').textContent = controlled
+        ? 'Controlled OLS Slope (Model 2 · Holding U constant)'
+        : 'Naive Simple OLS Slope (Model 1 · U omitted)';
+
+      function setBar(id, val) {
+        const el = document.getElementById(id);
+        const pct = Math.min(48, (Math.abs(val) / 22) * 48);
+        if (val >= 0) {
+          el.style.marginLeft = '50%';
+          el.style.width = pct + '%';
+        } else {
+          el.style.marginLeft = (50 - pct) + '%';
+          el.style.width = pct + '%';
+        }
+      }
+      setBar('bar-true', bTrue);
+      setBar('bar-bias', bias);
+      setBar('bar-obs', observed);
+
+      const noteEl = document.getElementById('ovb-note');
+      if (controlled) {
+        noteEl.innerHTML = `<strong>Backdoor path blocked!</strong> Controlling for U removes its confounding bias here—but remember: in real cross-country data, <em>other</em> unobserved confounders (like labor regulations or informal employment) may still stay open.`;
+      } else {
+        const dir = bias > 0 ? 'upward (making a negative slope look weaker)' : (bias < 0 ? 'downward' : 'by zero');
+        noteEl.innerHTML = `Because U affects both X and Y, omitting U biases the simple OLS slope ${dir} by <strong>${(bias >= 0 ? '+' : '') + bias.toFixed(2)}</strong>. Check <strong>"Control for U"</strong> above to block the coral backdoor path.`;
+      }
+
+      // Draw SVG DAG
+      const svg = document.getElementById('svg-dag');
+      const backColor = controlled ? '#b8b0a2' : '#c24d34';
+      const backDash = controlled ? '6 5' : 'none';
+      const backW = controlled ? 2 : Math.min(5, 1.8 + Math.abs(gamma * delta) / 5);
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#185e52"/>
+          </marker>
+          <marker id="arr-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${backColor}"/>
+          </marker>
+        </defs>
+        <!-- Backdoor arrows U -> X and U -> Y -->
+        <line x1="252" y1="62" x2="132" y2="144" stroke="${backColor}" stroke-width="${backW}" stroke-dasharray="${backDash}" marker-end="url(#arr-back)"/>
+        <line x1="308" y1="62" x2="428" y2="144" stroke="${backColor}" stroke-width="${backW}" stroke-dasharray="${backDash}" marker-end="url(#arr-back)"/>
+        <!-- Direct arrow X -> Y -->
+        <line x1="168" y1="165" x2="392" y2="165" stroke="#185e52" stroke-width="3.2" marker-end="url(#arr-teal)"/>
+
+        <!-- Arrow Labels -->
+        <text x="172" y="96" font-family="JetBrains Mono" font-size="11.5" font-weight="600" fill="${backColor}">γ = ${(gamma >= 0 ? '+' : '') + gamma.toFixed(1)}</text>
+        <text x="355" y="96" font-family="JetBrains Mono" font-size="11.5" font-weight="600" fill="${backColor}">δ = ${(delta >= 0 ? '+' : '') + delta.toFixed(1)}</text>
+        <text x="280" y="155" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#185e52">Direct: ${(bTrue >= 0 ? '+' : '') + bTrue.toFixed(1)}</text>
+
+        <!-- Node U -->
+        <rect x="195" y="18" width="170" height="48" rx="12" fill="${controlled ? '#f1ede5' : '#fbece8'}" stroke="${controlled ? '#6e7d87' : '#c24d34'}" stroke-width="${controlled ? 2.5 : 2}"/>
+        <text x="280" y="39" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="700" fill="#172126">U · Confounder</text>
+        <text x="280" y="55" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10.5" fill="#4e5d67">${controlled ? 'Controlled (Boxed / Blocked)' : 'e.g., Education &amp; Institutions'}</text>
+
+        <!-- Node X -->
+        <rect x="30" y="140" width="136" height="50" rx="12" fill="#e6f2ef" stroke="#185e52" stroke-width="2"/>
+        <text x="98" y="162" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="700" fill="#172126">X · Log GDP</text>
+        <text x="98" y="178" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10.5" fill="#4e5d67">Focal predictor</text>
+
+        <!-- Node Y -->
+        <rect x="394" y="140" width="136" height="50" rx="12" fill="#fdf5e4" stroke="#b57b18" stroke-width="2"/>
+        <text x="462" y="162" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="700" fill="#172126">Y · Youth Unemp.</text>
+        <text x="462" y="178" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10.5" fill="#4e5d67">Outcome (%)</text>
+      `;
+    }
+
+    ['sl-ovb-true', 'sl-ovb-ux', 'sl-ovb-uy', 'chk-control-u'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderOVB);
+    });
+    renderOVB();
+
+    // Copy R Snippet
+    document.getElementById('btn-copy-r').addEventListener('click', async function () {
+      const code = document.getElementById('r-snippet').innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        this.innerText = 'Copied!';
+        this.classList.add('copied');
+        setTimeout(() => { this.innerText = 'Copy R Snippet'; this.classList.remove('copied'); }, 1800);
+      } catch (e) {
+        this.innerText = 'Select & Ctrl+C';
+      }
+    });
+  </script>
+</body>
+</html>

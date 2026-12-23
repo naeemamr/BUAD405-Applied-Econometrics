@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUAD 405 — Applied Econometrics Lab Hub</title>
+  <meta name="description" content="Interactive 'See Theory' labs, reproducible RStudio tutorials, and a free Socratic AI Tutor for BUAD 405 Applied Econometrics.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .hero {
+      padding: 1.5rem 0 2.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+    .pillar-step {
+      display: flex;
+      gap: 0.9rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pillar-step:last-child { border-bottom: none; padding-bottom: 0; }
+    .pillar-step:first-child { padding-top: 0; }
+    .pillar-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--teal);
+      background: var(--teal-soft);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .module-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.05rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .module-row:last-child { border-bottom: none; }
+    .module-row.featured {
+      background: linear-gradient(90deg, rgba(230, 242, 239, 0.55), rgba(255, 255, 255, 0.9));
+    }
+    .module-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-code">BUAD 405</span>
+        <span class="brand-name">Applied Econometrics</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="active">Course Hub</a>
+        <a href="labs/linear-regression.html">Linear Regression Lab</a>
+        <a href="tutor.html">AI Tutor Setup</a>
+        <a href="pitch.html">Course Blueprint</a>
+        <a href="https://github.com/naeemamr/BUAD405-Applied-Econometrics" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Applied Econometrics · Practical Lab Hub</span>
+          <h1>See the theory. Run the code. Question the result.</h1>
+          <p class="lead">
+            Statistics feels hard when equations hide behind black boxes. In BUAD 405 labs, you explore every model visually first, reproduce it cleanly in RStudio, and learn alongside a Socratic AI Tutor that guides your reasoning instead of handing you answers.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="labs/linear-regression.html">Open Linear Regression Demo Lab →</a>
+            <a class="btn btn-secondary" href="tutor.html">Set Up Socratic AI Tutor</a>
+            <a class="btn btn-secondary" href="pitch.html">Doctor &amp; TA Pitch (1-Pager)</a>
+          </div>
+        </div>
+
+        <aside class="formula-box" aria-label="Three-part lab method">
+          <span class="eyebrow" style="margin-bottom:0.85rem;">How Every Tutorial Works</span>
+          <div class="pillar-step">
+            <div class="pillar-num">01</div>
+            <div>
+              <strong>See Theory (5–10 min)</strong>
+              <div style="font-size:0.88rem;color:var(--ink-muted);">Drag sliders, toggle real countries, and watch slopes, robust SEs, and outliers move before touching code.</div>
+            </div>
+          </div>
+          <div class="pillar-step">
+            <div class="pillar-num">02</div>
+            <div>
+              <strong>Reproducible RStudio Lab (30 min)</strong>
+              <div style="font-size:0.88rem;color:var(--ink-muted);">Inspect a 6-row toy slice, run clean tidyverse R inside <code>BUAD405.Rproj</code>, and use the AI Tutor for hints.</div>
+            </div>
+          </div>
+          <div class="pillar-step">
+            <div class="pillar-num">03</div>
+            <div>
+              <strong>Sanity Check &amp; Rhyme Check (10 min)</strong>
+              <div style="font-size:0.88rem;color:var(--ink-muted);">Verify one result independently, state what the model does <em>not</em> prove, and apply the move to a fresh variable.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="eyebrow">Featured Demo Module</span>
+      <h2>Tutorial 2: Linear Regression in R</h2>
+      <div class="card" style="display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;align-items:center;">
+        <div>
+          <div style="display:flex;gap:0.5rem;margin-bottom:0.65rem;flex-wrap:wrap;">
+            <span class="tag tag-live">LIVE DEMO</span>
+            <span class="tag tag-gold">RStudio · World Bank 2020 Data</span>
+          </div>
+          <h3 style="font-size:1.35rem;margin-bottom:0.5rem;">Youth Unemployment, Log GDP &amp; Why Controls Matter</h3>
+          <p style="color:var(--ink-muted);margin-top:0;">
+            Explore 16 real economies (including Egypt, Germany, Jordan, Nigeria, and South Africa). See why taking logs changes the shape of GDP, why adding education enrolment triples the slope from <code>-4.31</code> to <code>-12.70</code>, why HC1 robust SEs leave coefficients untouched, and why you never silently delete South Africa.
+          </p>
+          <div class="btn-row" style="margin-top:1.1rem;">
+            <a class="btn btn-primary" href="labs/linear-regression.html">Launch Interactive HTML Lab →</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/blob/main/tutorials/tutorial02_linear_regression/tutorial02_starter.R" target="_blank" rel="noopener">Starter Script (.R)</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/blob/main/tutorials/tutorial02_linear_regression/tutorial02_cheatsheet.md" target="_blank" rel="noopener">Cheat Sheet</a>
+            <a class="btn btn-secondary btn-sm" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/blob/main/ta-guides/TA_Guide_Tutorial02_Linear_Regression.md" target="_blank" rel="noopener">TA Runbook</a>
+          </div>
+        </div>
+        <div class="card-subtle">
+          <div style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-soft);margin-bottom:0.65rem;">Inside This Demo</div>
+          <ul style="margin:0;padding-left:1.15rem;font-size:0.9rem;color:var(--ink-muted);display:grid;gap:0.4rem;">
+            <li><strong>Move the OLS Line:</strong> live squared-error boxes &amp; heteroskedasticity slider</li>
+            <li><strong>Click-to-Toggle Real Countries:</strong> test South Africa &amp; Nigeria Cook's Distance live</li>
+            <li><strong>Omitted-Variable Bias DAG:</strong> visualize confounding before adding controls</li>
+            <li><strong>Live Rhyme Check:</strong> switch outcome to <code>life_expectancy</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <span class="eyebrow">Rolling Semester Roadmap</span>
+      <h2>Tutorials Release Week-by-Week With Lectures</h2>
+      <p class="lead" style="margin-bottom:1.2rem;">
+        Every lab uses RStudio on university PCs, with 1–2 optional Python labs running directly in Google Colab (zero local install).
+      </p>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="module-row">
+          <div>
+            <strong>Tutorial 1 · Economic Data &amp; Descriptive Foundations</strong>
+            <div style="font-size:0.86rem;color:var(--ink-muted);">RStudio setup, tidy data grain, missing values, distributions &amp; Global Development data.</div>
+          </div>
+          <div class="module-meta">
+            <span class="tag tag-upcoming">RStudio · Releasing Week 1</span>
+          </div>
+        </div>
+        <div class="module-row featured">
+          <div>
+            <strong>Tutorial 2 · Linear Regression, Robust SEs &amp; Diagnostics</strong>
+            <div style="font-size:0.86rem;color:var(--ink-muted);">Level-log slopes, omitted-variable bias, HC1 standard errors, Cook's Distance &amp; policy briefs.</div>
+          </div>
+          <div class="module-meta">
+            <span class="tag tag-live">LIVE DEMO</span>
+            <a class="btn btn-primary btn-sm" href="labs/linear-regression.html">Open Lab →</a>
+          </div>
+        </div>
+        <div class="module-row">
+          <div>
+            <strong>Tutorial 3 · Logistic Regression &amp; Classification Tradeoffs</strong>
+            <div style="font-size:0.86rem;color:var(--ink-muted);">Polish Companies Bankruptcy — odds ratios, predicted probabilities, ROC &amp; cutoff thresholds.</div>
+          </div>
+          <div class="module-meta">
+            <span class="tag tag-upcoming">RStudio · Releasing Week 3</span>
+          </div>
+        </div>
+        <div class="module-row">
+          <div>
+            <strong>Tutorials 4–6 · Multivariate, PCA, Clustering, Factor Analysis &amp; SEM</strong>
+            <div style="font-size:0.86rem;color:var(--ink-muted);">Global &amp; Egypt Findex survey microdata — dimensionality reduction, segmentation &amp; latent constructs.</div>
+          </div>
+          <div class="module-meta">
+            <span class="tag tag-upcoming">RStudio / Colab · Mid-Semester</span>
+          </div>
+        </div>
+        <div class="module-row">
+          <div>
+            <strong>Tutorial 7 · Time Series Foundations (EGX 30)</strong>
+            <div style="font-size:0.86rem;color:var(--ink-muted);">Egyptian Exchange daily index — trends, stationarity, differencing, ACF/PACF &amp; forecasting.</div>
+          </div>
+          <div class="module-meta">
+            <span class="tag tag-upcoming">RStudio / Colab · Late Semester</span>
+          </div>
+        </div>
+        <div class="module-row">
+          <div>
+            <strong>Special Lab · Quantitative Text Analysis (QTA)</strong>
+            <div style="font-size:0.86rem;color:var(--ink-muted);">Turning economic &amp; policy text into structured variables, word frequencies, and sentiment indices.</div>
+          </div>
+          <div class="module-meta">
+            <span class="tag tag-upcoming">RStudio / Colab · Late Semester</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">University Lab PC Quickstart</span>
+          <h3>Opening RStudio Without Path Errors</h3>
+          <ol style="padding-left:1.2rem;color:var(--ink-muted);margin-bottom:0.8rem;">
+            <li>Download or clone this repository into a local folder on your PC.</li>
+            <li>Double-click <code>BUAD405.Rproj</code> (never open a loose <code>.R</code> file first).</li>
+            <li>Open <code>00_setup.R</code> and click <strong>Source</strong> once to verify all packages.</li>
+            <li>Open the week's starter script inside <code>tutorials/</code>.</li>
+          </ol>
+          <p style="font-size:0.85rem;color:var(--ink-soft);margin:0;">
+            Using <code>BUAD405.Rproj</code> eliminates <code>setwd()</code> errors across lab PCs and home laptops.
+          </p>
+        </div>
+        <div class="card">
+          <span class="eyebrow">Constructive AI Policy</span>
+          <h3>Your 24/7 Socratic Tutor on Call</h3>
+          <p style="color:var(--ink-muted);margin-top:0;">
+            We assume everyone uses free AI tools. Instead of copy-pasting generic code that fails in lab, use the official BUAD 405 Socratic Tutor—built to know our exact column names, explain errors in plain English, and help you verify every model.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary btn-sm" href="tutor.html">Open Tutor Setup Guide →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    BUAD 405 Applied Econometrics · Built for interactive understanding, reproducible R, and constructive AI learning.
+  </footer>
+</body>
+</html>

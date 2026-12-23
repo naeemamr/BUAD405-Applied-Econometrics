@@ -1,0 +1,9 @@
+# RStudio & R temporary files
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# OS clutter
+.DS_Store
+Thumbs.db
