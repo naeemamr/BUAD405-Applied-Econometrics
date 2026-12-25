@@ -8,7 +8,6 @@ Here's how we run labs instead:
 3. **Own your work on GitHub** — you fork this repo once, do your tutorials and assignments inside your own fork on Posit.Cloud, and push your finished work so your TA grades it straight from your repo.
 
 - **[Open the Interactive Tutorials Hub (GitHub Pages)](https://naeemamr.github.io/BUAD405-Applied-Econometrics/)**
-- **[Socratic AI Tutor Setup (`tutor/`)](tutor/README.md)**
 
 ---
 
@@ -77,7 +76,6 @@ Every tutorial has an interactive HTML visual guide (linked below as each week o
 | `output/tables/` | Summary and regression tables you export (`tutorial02_models.csv`, etc.). |
 | `submissions/tutorials/` | Your renamed, completed in-lab tutorial scripts pushed to your fork. |
 | `submissions/assignments/` | Your renamed, final graded assignment scripts pushed to your fork. |
-| `tutor/` | Socratic AI Tutor prompt & data dictionary. |
 | `docs/` | Powers the live GitHub Pages interactive HTML hub and tutorial pages. |
 
 ---

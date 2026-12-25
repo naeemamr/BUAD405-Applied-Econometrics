@@ -20,8 +20,3 @@ Before writing a single line of R, open the **[Interactive Linear Regression Vis
 2. **The Omitted-Variable Plot Twist:** In the simple model, higher GDP barely looks linked to youth unemployment (`β̂₁ = -4.31`). Add `education_enrolment` and `internet_use`, and the slope jumps nearly **3×** to `-12.70`!
 3. **Why `HC1` Robust SEs matter:** They leave your slopes **100% untouched** while fixing standard errors when spread isn't flat across countries.
 4. **The South Africa Rule:** South Africa sits at **59.6%** youth unemployment (huge `Cook's D`). Do we delete it? **Nope.** We inspect it, test what happens with vs. without it, and tell the honest story.
-
----
-
-### Stuck on a Blank or a Red Error?
-Don't guess blindly — open your **[BUAD 405 Socratic AI Tutor](../tutor/README.md)**, paste your 2 lines + the exact Console error, and ask for a hint.

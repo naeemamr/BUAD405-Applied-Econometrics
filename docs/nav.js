@@ -72,10 +72,6 @@ window.BUAD405 = {
         <span><strong>All 12 Tutorials Hub</strong></span>
         <span class="bnd-pill live">HUB</span>
       </a>
-      <a class="bnd-link ${currentId === 'tutor' ? 'current' : ''}" href="${rootPrefix}tutor.html">
-        <span><strong>Socratic AI Tutor Setup</strong></span>
-        <span class="bnd-pill live">AI</span>
-      </a>
     `;
 
     if (this.SHOW_DOCTOR_DEMO) {

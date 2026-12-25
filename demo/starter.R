@@ -3,9 +3,8 @@
 # Starter Script — Fill in the blanks marked ___
 #
 # Quick checklist before you start:
-# 1. Did you open RStudio via BUAD405.Rproj? (Never use setwd()!)
+# 1. Open this project in Posit.Cloud (never use setwd()!).
 # 2. Played with the Interactive Linear Regression Lab in your browser yet?
-# 3. Stuck on a red error? Ask the BUAD 405 Socratic Tutor for a hint.
 # ==============================================================================
 
 library(dplyr)        # data wrangling with the pipe |>
