@@ -1,6 +1,6 @@
 # Linear Regression Demo — Does Higher GDP Mean Lower Youth Unemployment?
 
-Before writing a single line of R, open the **[Interactive Linear Regression Visual Lab](https://naeemamr.github.io/BUAD405-Applied-Econometrics/)** and spend 3 minutes dragging dots around. Once you *see* what OLS, `HC1`, and `Cook's D` actually do, the R code takes half the time.
+Before writing a single line of R, open the **[Interactive Linear Regression Visual Lab](https://naeemamr.github.io/BUAD405-Applied-Econometrics/demo/linear-regression.html)** and spend 3 minutes dragging dots around. Once you *see* what OLS, `HC1`, and `Cook's D` actually do, the R code takes half the time.
 
 ---
 

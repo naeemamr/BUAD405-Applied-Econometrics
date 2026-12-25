@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seeing Linear Regression — BUAD 405 Applied Econometrics</title>
+  <meta name="description" content="Drag data points, bend the OLS line, test South Africa's Cook's Distance live, and tap any statistical abbreviation for an instant plain-English explainer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink-bg: #fff3f8;
+      --pink-soft: #ffe4f0;
+      --magenta: #d90677;
+      --magenta-dark: #a8045c;
+      --orchid: #f184cf;
+      --orange: #ff9f43;
+      --coral: #ff6b6b;
+      --sky: #38bdf8;
+      --teal: #0fa3b1;
+      --gold: #f59e0b;
+      --ink: #16181d;
+      --muted: #505662;
+      --soft: #7c8492;
+      --border: #ecd9e3;
+      --white: #ffffff;
+      --font-sans: 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--white);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Top 4px Progress Bar (Seeing Theory signature) ---- */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 5px;
+      width: 0%;
+      background: var(--magenta);
+      z-index: 999;
+      transition: width 0.08s linear;
+    }
+
+    /* ---- Split-Pane 40 / 60 Scrollytelling Layout ---- */
+    .split-wrap {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .col-left {
+      width: 42%;
+      background: var(--pink-bg);
+      border-right: 1px solid var(--border);
+      position: relative;
+      z-index: 2;
+    }
+
+    .col-right {
+      width: 58%;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 2.2rem 2rem;
+      overflow: hidden;
+    }
+
+    /* ---- Sticky Left Header with Gradient Fade ---- */
+    .left-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 1rem 2rem 1.4rem;
+      background: linear-gradient(180deg, rgba(255,243,248,1) 0%, rgba(255,243,248,0.96) 72%, rgba(255,243,248,0) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--magenta);
+      display: inline-block;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-chip {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.15s ease;
+    }
+    .nav-chip:hover {
+      background: var(--white);
+      color: var(--magenta);
+      border-color: var(--border);
+    }
+    .nav-chip.accent {
+      background: var(--white);
+      color: var(--magenta);
+      border-color: rgba(217, 6, 119, 0.25);
+      box-shadow: 0 2px 8px rgba(217, 6, 119, 0.08);
+    }
+
+    /* ---- Left Narrative Beats ---- */
+    .left-content {
+      padding: 0 2.2rem 18vh;
+    }
+
+    .hero-beat {
+      padding: 7vh 0 12vh;
+    }
+    .chapter-tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--magenta);
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 3.2vw, 2.85rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.85rem;
+    }
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0 0 0.75rem;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      font-size: 1.2rem;
+      font-weight: 300;
+      color: var(--muted);
+      margin: 0 0 1.35rem;
+      line-height: 1.48;
+    }
+    p {
+      font-size: 1.04rem;
+      color: #2b303a;
+      margin: 0 0 0.95rem;
+    }
+
+    .beat {
+      padding: 11vh 0 13vh;
+      border-top: 1px solid var(--border);
+      opacity: 0.55;
+      transition: opacity 0.25s ease;
+    }
+    .beat.is-active {
+      opacity: 1;
+    }
+
+    /* ---- Jump Pills in Hero ---- */
+    .jump-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+    .jump-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(135, 152, 160, 0.14);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .jump-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--magenta);
+      box-shadow: 0 8px 22px rgba(217, 6, 119, 0.14);
+    }
+    .jump-card .jc-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--magenta);
+    }
+    .jump-card .jc-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-top: 0.1rem;
+    }
+
+    /* ---- Interactive Click-to-Explain Term Chips (EVERY abbreviation!) ---- */
+    .term {
+      display: inline;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      color: var(--magenta-dark);
+      background: rgba(217, 6, 119, 0.08);
+      border: none;
+      border-bottom: 1.8px dashed var(--magenta);
+      border-radius: 4px 4px 0 0;
+      padding: 0 0.28rem;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .term:hover, .term.active-term {
+      background: var(--magenta);
+      color: var(--white);
+      border-bottom-color: var(--magenta);
+    }
+
+    /* ---- Compact Form Board & Seeing-Theory Clickable Tables ---- */
+    .form-board {
+      background: var(--white);
+      border: 1px solid #dfd3da;
+      border-radius: 12px;
+      padding: 0.95rem 1.05rem;
+      box-shadow: 0 4px 16px rgba(135, 152, 160, 0.14);
+      margin: 1rem 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .pill-btn {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.4rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid #d8cad2;
+      background: var(--white);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--magenta);
+      color: var(--magenta);
+    }
+    .pill-btn.active {
+      background: var(--magenta);
+      border-color: var(--magenta);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(217, 6, 119, 0.24);
+    }
+
+    .stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0 0.35rem;
+      background: var(--white);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #dfd3da;
+      box-shadow: 0 3px 12px rgba(135, 152, 160, 0.12);
+    }
+    .stat-table th, .stat-table td {
+      text-align: center;
+      padding: 0.5rem 0.35rem;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      border-right: 1px solid #f0e4eb;
+    }
+    .stat-table th:last-child, .stat-table td:last-child { border-right: none; }
+    .stat-table th {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fff9fc;
+      color: var(--magenta-dark);
+      cursor: pointer;
+      border-bottom: 1px solid #ead8e2;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .stat-table th:hover, .stat-table th.selected-col {
+      background: var(--magenta);
+      color: var(--white);
+    }
+    .stat-table td {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .table-hint {
+      font-size: 0.8rem;
+      color: var(--soft);
+      margin-bottom: 0.85rem;
+    }
+
+    /* ---- Sleek Range Slider (only for Fan Spread) ---- */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e9d7e1;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--magenta);
+      border: 2.5px solid var(--white);
+      box-shadow: 0 2px 6px rgba(217, 6, 119, 0.35);
+    }
+
+    /* ---- Right Pinned Visualization Stage ---- */
+    .stage-header {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .stage-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--magenta);
+      background: var(--pink-bg);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .stage-instruction {
+      font-size: 0.88rem;
+      color: var(--soft);
+      font-weight: 600;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 640 / 430;
+    }
+    .canvas-shell svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+      touch-action: none;
+      overflow: visible;
+    }
+
+    .dot-draggable {
+      cursor: grab;
+      transition: r 0.12s ease;
+    }
+    .dot-draggable:active { cursor: grabbing; }
+    .dot-draggable:hover { stroke-width: 3px; }
+
+    #chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(22, 24, 29, 0.9);
+      color: #ffffff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      z-index: 40;
+      max-width: 230px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    .stage-caption {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: #fafafa;
+      border: 1px solid #eceef2;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Floating Simplified Term Explainer Window ---- */
+    #explainer-window {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: min(370px, calc(100vw - 32px));
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--magenta);
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 0 18px 45px rgba(22, 24, 29, 0.18);
+      z-index: 200;
+      transform: translateY(18px) scale(0.97);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    #explainer-window.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .exp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+    .exp-symbol {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--magenta);
+      color: var(--white);
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 0.25rem;
+    }
+    .exp-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .exp-close {
+      background: var(--pink-bg);
+      border: none;
+      color: var(--magenta-dark);
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .exp-close:hover { background: var(--magenta); color: var(--white); }
+    .exp-tldr {
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin: 0.45rem 0 0.65rem;
+      line-height: 1.48;
+    }
+    .exp-live {
+      background: var(--pink-bg);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--magenta-dark);
+      margin-bottom: 0.55rem;
+    }
+    .exp-trap {
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.5rem;
+    }
+
+    /* ---- Full Glossary Modal Drawer ---- */
+    #glossary-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 24, 29, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      display: none;
+      place-items: center;
+      padding: 1.25rem;
+    }
+    #glossary-modal.open { display: grid; }
+    .glossary-box {
+      background: var(--white);
+      border-radius: 18px;
+      width: min(760px, 100%);
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 1.4rem 1.6rem;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+    .g-card {
+      text-align: left;
+      background: #fff9fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.14s ease;
+    }
+    .g-card:hover {
+      border-color: var(--magenta);
+      background: var(--pink-soft);
+      transform: translateY(-1px);
+    }
+    .g-card .gc-sym {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--magenta);
+    }
+    .g-card .gc-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      line-height: 1.35;
+    }
+
+    /* ---- Code Snippet ---- */
+    pre.mini-code {
+      background: #1a1e26;
+      color: #edf1f7;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      line-height: 1.55;
+      margin: 0.75rem 0;
+    }
+
+    .trap-pill-list {
+      display: grid;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+    }
+    .trap-card {
+      background: var(--white);
+      border-left: 3.5px solid var(--coral);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    /* ---- Mobile Responsive ---- */
+    @media (max-width: 960px) {
+      .split-wrap { flex-direction: column-reverse; }
+      .col-left { width: 100%; border-right: none; }
+      .col-right {
+        width: 100%;
+        height: auto;
+        position: sticky;
+        top: 0;
+        padding: 0.8rem 1rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        z-index: 25;
+      }
+      .canvas-shell { max-height: 36vh; }
+      .left-header { position: static; background: var(--pink-bg); }
+      .beat { padding: 5vh 0; opacity: 1; }
+      .hero-beat { padding: 3vh 0 5vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <div class="split-wrap">
+    <!-- ==================================================================
+         LEFT 42%: AIRY SCROLLYTELLING NARRATIVE + CLICKABLE LIVE TABLES
+         ================================================================== -->
+    <div class="col-left">
+      <header class="left-header">
+        <a class="brand" href="../index.html">
+          <span class="brand-dot"></span>
+          <span>BUAD 405 · Linear Regression</span>
+        </a>
+        <nav class="top-nav">
+          <button class="nav-chip" data-open-tutorials type="button">Tutorials ▾</button>
+          <button class="nav-chip accent" id="btn-open-glossary" type="button">All Terms (?)</button>
+          <a class="nav-chip" href="../tutor.html">AI Tutor</a>
+          <a class="nav-chip" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/tree/main/demo" target="_blank" rel="noopener">R Demo ↗</a>
+        </nav>
+      </header>
+
+      <div class="left-content" id="top">
+        <!-- HERO -->
+        <section class="hero-beat" data-scene="drag">
+          <span class="chapter-tag">Interactive Visual Demo · Inspired by Seeing Theory</span>
+          <h1>See Linear Regression Before You Touch R.</h1>
+          <p class="hero-sub">
+            Grab dots on the right and drag them around. Tap <em>any</em> underlined symbol — like <button class="term" data-term="beta1">β̂₁</button>, <button class="term" data-term="se">SE</button>, <button class="term" data-term="hc1">HC1</button>, or <button class="term" data-term="pvalue">p-value</button> — for a zero-jargon explainer window anytime.
+          </p>
+
+          <div class="jump-cards">
+            <a class="jump-card" href="#scene-drag">
+              <div class="jc-num">01 · PLAY</div>
+              <div class="jc-title">Drag the Dots (OLS)</div>
+            </a>
+            <a class="jump-card" href="#scene-real">
+              <div class="jc-num">02 · REAL DATA</div>
+              <div class="jc-title">16 Countries &amp; Egypt</div>
+            </a>
+            <a class="jump-card" href="#scene-hc1">
+              <div class="jc-num">03 · UNCERTAINTY</div>
+              <div class="jc-title">Fan Spread &amp; HC1 SEs</div>
+            </a>
+            <a class="jump-card" href="#scene-ovb">
+              <div class="jc-num">04 · PLOT TWIST</div>
+              <div class="jc-title">Why Controls Move β̂₁</div>
+            </a>
+          </div>
+        </section>
+
+        <!-- BEAT 1: DRAG THE DOTS (OLS) -->
+        <section id="scene-drag" class="beat is-active" data-scene="drag">
+          <span class="chapter-tag">01 · Ordinary Least Squares</span>
+          <h2>Grab a Pink Dot &amp; Pull It.</h2>
+          <p>
+            <button class="term" data-term="ols">OLS</button> draws the single orange line that makes the total area of the pink squared-error boxes (<button class="term" data-term="sse">SSE</button>) as tiny as possible.
+          </p>
+          <p>
+            Try dragging <strong>one</strong> dot to the top-left corner (or click empty white space to drop a new dot). Notice how the line bends hard toward extreme points — because squaring big misses punishes them exponentially.
+          </p>
+
+          <div class="form-board">
+            <div class="pill-row">
+              <button class="pill-btn active" id="btn-toggle-squares" type="button">Squared Boxes: ON</button>
+              <button class="pill-btn" id="btn-reset-drag" type="button">Reset Dots</button>
+            </div>
+          </div>
+
+          <table class="stat-table" aria-label="Live OLS stats">
+            <thead>
+              <tr>
+                <th data-term="n">n</th>
+                <th data-term="beta0">β̂₀</th>
+                <th data-term="beta1">β̂₁</th>
+                <th data-term="se">SE</th>
+                <th data-term="pvalue">p</th>
+                <th data-term="r2">R²</th>
+                <th data-term="sse">SSE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="d-n">—</td>
+                <td id="d-b0">—</td>
+                <td id="d-b1">—</td>
+                <td id="d-se">—</td>
+                <td id="d-p">—</td>
+                <td id="d-r2">—</td>
+                <td id="d-sse">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-hint">↑ Tap any column header above (<code>β̂₁</code>, <code>SE</code>, <code>p</code>, <code>R²</code>, <code>SSE</code>) to open its plain-English window.</div>
+        </section>
+
+        <!-- BEAT 2: REAL BUAD 405 16-COUNTRY DATA -->
+        <section id="scene-real" class="beat" data-scene="real">
+          <span class="chapter-tag">02 · Real World Bank 2020 Data (N = 16)</span>
+          <h2>Drag South Africa Down — Feel Cook's D.</h2>
+          <p>
+            These are the actual 16 economies from <code>demo/country_context_2020.csv</code>, with <strong>Egypt (EGY)</strong> ringed in gold. <strong>South Africa (ZAF)</strong> sits way up at <code>59.6%</code> youth unemployment.
+          </p>
+          <p>
+            <strong>Grab South Africa on the chart and drag it down</strong>, or click the toggles below. Watch how one country with high <button class="term" data-term="cooksd">Cook's D</button> pulls <button class="term" data-term="beta1">β̂₁</button> and <button class="term" data-term="rmse">RMSE</button> around.
+          </p>
+
+          <div class="form-board">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--soft);margin-bottom:0.45rem;text-transform:uppercase;letter-spacing:0.05em;">Outcome (Y)</div>
+            <div class="pill-row" style="margin-bottom:0.75rem;">
+              <button class="pill-btn active" id="r-y-yu" type="button">Youth Unemp (%)</button>
+              <button class="pill-btn" id="r-y-le" type="button">Life Expectancy (Rhyme Check)</button>
+            </div>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--soft);margin-bottom:0.45rem;text-transform:uppercase;letter-spacing:0.05em;">Scale (X) &amp; Quick Tests</div>
+            <div class="pill-row">
+              <button class="pill-btn active" id="r-x-log" type="button">ln(GDP)</button>
+              <button class="pill-btn" id="r-x-raw" type="button">Raw GDP ($)</button>
+              <button class="pill-btn" id="r-mute-zaf" type="button">Mute ZAF</button>
+              <button class="pill-btn" id="r-reset" type="button">Reset Real Data</button>
+            </div>
+          </div>
+
+          <table class="stat-table" aria-label="Real data live OLS stats">
+            <thead>
+              <tr>
+                <th data-term="n">n</th>
+                <th data-term="beta1">β̂₁</th>
+                <th data-term="se">SE</th>
+                <th data-term="hc1">HC1</th>
+                <th data-term="pvalue">p (HC1)</th>
+                <th data-term="r2">R²</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="r-n">16</td>
+                <td id="r-b1">—</td>
+                <td id="r-se">—</td>
+                <td id="r-hc1">—</td>
+                <td id="r-p">—</td>
+                <td id="r-r2">—</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p id="real-plain-english" style="font-size:0.95rem;background:var(--white);padding:0.75rem 0.9rem;border-radius:10px;border:1px solid var(--border);margin-top:0.65rem;"></p>
+        </section>
+
+        <!-- BEAT 3: HETEROSKEDASTICITY & HC1 ROBUST SEs -->
+        <section id="scene-hc1" class="beat" data-scene="hc1">
+          <span class="chapter-tag">03 · Why We Use HC1 Robust SEs</span>
+          <h2>Same Slope. Different Confidence.</h2>
+          <p>
+            Standard <button class="term" data-term="ols">OLS</button> assumes the dots stay equally spread out from left to right. In real economies, spread often fans out — called <button class="term" data-term="het">Heteroskedasticity</button>.
+          </p>
+          <p>
+            Slide the fan spread up below. Look closely at the table: <button class="term" data-term="beta1">β̂₁</button> barely flinches, and conventional <button class="term" data-term="se">SE</button> vs. <button class="term" data-term="hc1">HC1</button> split apart — which shifts your <button class="term" data-term="tstat">t-stat</button>, <button class="term" data-term="pvalue">p-value</button>, and <button class="term" data-term="ci">95% CI</button>.
+          </p>
+
+          <div class="form-board">
+            <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;margin-bottom:0.4rem;">
+              <span>Fan Spread (<button class="term" data-term="het">Heteroskedasticity</button>)</span>
+              <span id="het-pct" style="font-family:var(--font-mono);color:var(--magenta);">75%</span>
+            </div>
+            <input id="sl-het" type="range" min="0" max="100" step="5" value="75">
+            <div class="pill-row" style="margin-top:0.75rem;">
+              <button class="pill-btn active" id="btn-ci-hc1" type="button">Show HC1 95% Band</button>
+              <button class="pill-btn" id="btn-ci-ols" type="button">Compare OLS Band</button>
+            </div>
+          </div>
+
+          <table class="stat-table" aria-label="HC1 vs OLS comparison">
+            <thead>
+              <tr>
+                <th data-term="beta1">β̂₁ (Both!)</th>
+                <th data-term="se">OLS SE</th>
+                <th data-term="hc1">HC1 SE</th>
+                <th data-term="tstat">t (HC1)</th>
+                <th data-term="pvalue">p (HC1)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="h-b1">—</td>
+                <td id="h-se">—</td>
+                <td id="h-hc1" style="color:var(--magenta);">—</td>
+                <td id="h-t">—</td>
+                <td id="h-p">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-hint">Key rule: <code>vcovHC(m2, type = "HC1")</code> NEVER changes your slope — only your uncertainty.</div>
+        </section>
+
+        <!-- BEAT 4: CONTROLS & OMITTED-VARIABLE BIAS + R BRIDGE -->
+        <section id="scene-ovb" class="beat" data-scene="ovb">
+          <span class="chapter-tag">04 · The Controls Plot Twist (OVB)</span>
+          <h2>Why Adding Two Controls Tripled the Slope.</h2>
+          <p>
+            In our 16-country data, simple OLS gave <button class="term" data-term="beta1">β̂₁</button> = <code>-4.31</code> (weak, noisy). Add <code>education_enrolment</code> and <code>internet_use</code>, and the slope jumps to <strong><code>-12.70</code></strong>!
+          </p>
+          <p>
+            That's <button class="term" data-term="ovb">OVB</button> in real life: richer countries have higher secondary enrolment, which nudges youth unemployment upward here — masking the true steeper drop until you hold enrolment constant.
+          </p>
+
+          <div class="form-board">
+            <div class="pill-row">
+              <button class="pill-btn active" id="ovb-m1" type="button">Model 1: No Controls (β̂₁ = -4.31)</button>
+              <button class="pill-btn" id="ovb-m2" type="button">Model 2: + Controls (β̂₁ = -12.70)</button>
+            </div>
+          </div>
+
+          <table class="stat-table" aria-label="Model 1 vs Model 2">
+            <thead>
+              <tr>
+                <th data-term="beta1">β̂₁ (ln GDP)</th>
+                <th data-term="hc1">HC1 SE</th>
+                <th data-term="tstat">t (HC1)</th>
+                <th data-term="pvalue">p (HC1)</th>
+                <th data-term="r2">R²</th>
+                <th data-term="df">df</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="o-b1">-4.31</td>
+                <td id="o-hc1">3.48</td>
+                <td id="o-t">-1.24</td>
+                <td id="o-p">0.235</td>
+                <td id="o-r2">0.060</td>
+                <td id="o-df">14</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 style="margin:1.4rem 0 0.4rem;font-size:1.15rem;">4 Things You CANNOT Say</h3>
+          <div class="trap-pill-list">
+            <div class="trap-card">❌ <strong>"-1.21%"</strong> → It's <strong>-1.21 <button class="term" data-term="pp">pp</button></strong> (percentage points!).</div>
+            <div class="trap-card">❌ <strong>"GDP causes lower unemployment"</strong> → 16 countries in 2020 = <strong>association only</strong>.</div>
+            <div class="trap-card">❌ <strong>"HC1 fixed my bias"</strong> → <button class="term" data-term="hc1">HC1</button> fixes SEs, never <button class="term" data-term="ovb">OVB</button>.</div>
+            <div class="trap-card">❌ <strong>"Delete South Africa"</strong> → Keep real countries; report a sensitivity check.</div>
+          </div>
+
+          <h3 style="margin:1.4rem 0 0.3rem;font-size:1.15rem;">Now Run It in RStudio</h3>
+          <pre class="mini-code">m1 &lt;- lm(youth_unemployment ~ log_gdp_pc_ppp, data = dat)
+m2 &lt;- lm(youth_unemployment ~ log_gdp_pc_ppp + education_enrolment + internet_use, data = dat)
+coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
+
+          <div class="pill-row" style="margin-top:0.85rem;">
+            <a class="pill-btn active" style="text-decoration:none;" href="../tutor.html">Set Up Socratic AI Tutor →</a>
+            <a class="pill-btn" style="text-decoration:none;" href="https://github.com/naeemamr/BUAD405-Applied-Econometrics/blob/main/demo/starter.R" target="_blank" rel="noopener">Open demo/starter.R ↗</a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================================================================
+         RIGHT 58%: PURE WHITE PINNED INTERACTIVE CANVAS (60fps DIRECT DRAG)
+         ================================================================== -->
+    <div class="col-right">
+      <div class="stage-header">
+        <span class="stage-badge" id="stage-badge">01 · ORDINARY LEAST SQUARES</span>
+        <span class="stage-instruction" id="stage-hint">Drag any pink dot · Click empty space to add one</span>
+      </div>
+
+      <div class="canvas-shell">
+        <svg id="main-svg" viewBox="0 0 640 430" role="img" aria-label="Interactive econometrics visualization"></svg>
+        <div id="chart-tooltip"></div>
+      </div>
+
+      <div class="stage-caption" id="stage-caption">
+        <span>Click any underlined abbreviation on the left — or any table header — to decode it instantly.</span>
+        <button class="pill-btn" id="btn-caption-glossary" type="button" style="padding:0.26rem 0.65rem;font-size:0.78rem;">Open Term Decoder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING SIMPLIFIED TERM EXPLAINER WINDOW -->
+  <aside id="explainer-window" role="dialog" aria-live="polite" aria-label="Term explanation">
+    <div class="exp-top">
+      <div>
+        <span class="exp-symbol" id="exp-sym">β̂₁</span>
+        <div class="exp-title" id="exp-title">Estimated Slope</div>
+      </div>
+      <button class="exp-close" id="exp-close" type="button" aria-label="Close explanation">×</button>
+    </div>
+    <p class="exp-tldr" id="exp-tldr"></p>
+    <div class="exp-live" id="exp-live"></div>
+    <div class="exp-trap" id="exp-trap"></div>
+  </aside>
+
+  <!-- ALL-TERMS GLOSSARY MODAL -->
+  <div id="glossary-modal" role="dialog" aria-modal="true" aria-label="All statistical terms">
+    <div class="glossary-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+        <div>
+          <span class="chapter-tag" style="margin-bottom:0.15rem;">Zero-Jargon Decoder</span>
+          <h2 style="margin:0;font-size:1.5rem;">Every Symbol &amp; Abbreviation Explained</h2>
+        </div>
+        <button class="exp-close" id="btn-close-glossary" type="button" aria-label="Close glossary">×</button>
+      </div>
+      <p style="font-size:0.92rem;color:var(--muted);margin:0.4rem 0 0;">Click any card to inspect its plain-English translation + live number on the current chart.</p>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT OLS + HC1 + COOK'S D + STUDENT-t P-VALUE MATH ENGINE
+    // =========================================================================
+    function transpose(A) { return A[0].map((_, j) => A.map(r => r[j])); }
+    function matmul(A, B) {
+      const m = A.length, n = B[0].length, p = B.length;
+      const out = Array.from({ length: m }, () => new Array(n).fill(0));
+      for (let i = 0; i < m; i++)
+        for (let k = 0; k < p; k++) {
+          const aik = A[i][k];
+          for (let j = 0; j < n; j++) out[i][j] += aik * B[k][j];
+        }
+      return out;
+    }
+    function invertMatrix(M) {
+      const n = M.length;
+      const A = M.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+      for (let c = 0; c < n; c++) {
+        let piv = c;
+        for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+        [A[c], A[piv]] = [A[piv], A[c]];
+        const d = A[c][c];
+        if (Math.abs(d) < 1e-12) return null;
+        for (let j = 0; j < 2 * n; j++) A[c][j] /= d;
+        for (let r = 0; r < n; r++) {
+          if (r === c) continue;
+          const f = A[r][c];
+          for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[c][j];
+        }
+      }
+      return A.map(r => r.slice(n));
+    }
+
+    // Exact two-tailed Student-t p-value via Lanczos logGamma + continued fraction betainc
+    function logGamma(z) {
+      const g = 7;
+      const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+        -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+      if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+      z -= 1;
+      let x = c[0];
+      for (let i = 1; i < g + 2; i++) x += c[i] / (z + i);
+      const t = z + g + 0.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+    function betacf(a, b, x) {
+      let qab = a + b, qap = a + 1, qam = a - 1;
+      let c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < 1e-30) d = 1e-30;
+      d = 1 / d;
+      let h = d;
+      for (let m = 1; m <= 120; m++) {
+        let m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+        c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+        d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+        c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+        d = 1 / d;
+        const del = d * c;
+        h *= del;
+        if (Math.abs(del - 1) < 1e-10) break;
+      }
+      return h;
+    }
+    function betaInc(a, b, x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    function studentTPValue(t, df) {
+      if (!isFinite(t) || df <= 0) return 1;
+      const x = df / (df + t * t);
+      return Math.min(1, Math.max(0, betaInc(df / 2, 0.5, x)));
+    }
+    function fmtP(p) {
+      return p < 0.001 ? '<0.001' : p.toFixed(3);
+    }
+
+    function runOLS(X, y) {
+      const n = X.length, k = X[0].length, df = n - k;
+      if (df <= 0) return null;
+      const Xt = transpose(X);
+      const XtX_inv = invertMatrix(matmul(Xt, X));
+      if (!XtX_inv) return null;
+      const Xty = Xt.map(r => [r.reduce((s, v, i) => s + v * y[i], 0)]);
+      const b = matmul(XtX_inv, Xty).map(r => r[0]);
+      const yhat = X.map(r => r.reduce((s, v, j) => s + v * b[j], 0));
+      const e = y.map((yi, i) => yi - yhat[i]);
+      const sse = e.reduce((s, ei) => s + ei * ei, 0);
+      const ybar = y.reduce((s, yi) => s + yi, 0) / n;
+      const sst = y.reduce((s, yi) => s + (yi - ybar) ** 2, 0);
+      const r2 = sst > 0 ? 1 - sse / sst : 0;
+      const s2 = sse / df;
+      const rmse = Math.sqrt(s2);
+      const seOls = b.map((_, j) => Math.sqrt(Math.max(0, s2 * XtX_inv[j][j])));
+
+      const meat = Array.from({ length: k }, (_, i) =>
+        Array.from({ length: k }, (_, j) => {
+          let sum = 0;
+          for (let m = 0; m < n; m++) sum += Xt[i][m] * Xt[j][m] * e[m] * e[m];
+          return sum;
+        })
+      );
+      const vcovHC1 = matmul(matmul(XtX_inv, meat), XtX_inv);
+      const scale = n / df;
+      const seHC1 = b.map((_, j) => Math.sqrt(Math.max(0, scale * vcovHC1[j][j])));
+      const tOls = b.map((bi, j) => bi / seOls[j]);
+      const tHC1 = b.map((bi, j) => bi / seHC1[j]);
+      const pOls = tOls.map(ti => studentTPValue(ti, df));
+      const pHC1 = tHC1.map(ti => studentTPValue(ti, df));
+
+      const cooks = X.map((xi, i) => {
+        const hi = matmul(matmul([xi], XtX_inv), xi.map(v => [v]))[0][0];
+        const denom = (1 - hi) ** 2;
+        return denom > 1e-10 ? (e[i] * e[i] / (k * s2)) * (hi / denom) : 0;
+      });
+      return { b, seOls, seHC1, tOls, tHC1, pOls, pHC1, r2, sse, rmse, df, n, k, yhat, e, cooks, ybar };
+    }
+
+    // =========================================================================
+    // 2. COMPLETE INTERACTIVE GLOSSARY (EVERY SYMBOL & ABBREVIATION!)
+    // =========================================================================
+    let liveStats = { n: 10, b0: 0, b1: 0, se: 0, hc1: 0, t: 0, p: 0.5, r2: 0, sse: 0, rmse: 0, df: 8, topCook: 'ZAF (0.294)' };
+
+    const GLOSSARY = {
+      ols: {
+        sym: 'OLS', title: 'Ordinary Least Squares',
+        tldr: 'The classic recipe for fitting a straight line through messy dots: pick the one line that minimizes the total area of all the pink squared-error boxes.',
+        live: () => `Current SSE (total squared error) = ${liveStats.sse.toFixed(1)} across n = ${liveStats.n} points.`,
+        trap: 'Watch out: OLS only finds the best straight-line summary — it does NOT magically prove X causes Y.'
+      },
+      beta0: {
+        sym: 'β̂₀', title: 'Estimated Intercept ("Beta-hat zero")',
+        tldr: 'Where the orange line hits the vertical axis when X = 0. The little hat (^) just means "estimated from our sample data."',
+        live: () => `Right now: β̂₀ = ${liveStats.b0.toFixed(2)}.`,
+        trap: 'Watch out: Often meaningless in real economics (nobody has log(GDP) = 0, which is $1/year!).'
+      },
+      beta1: {
+        sym: 'β̂₁', title: 'Estimated Slope ("Beta-hat one")',
+        tldr: 'How steep the line is: how much Y moves when X goes up by +1 unit (holding other controls constant).',
+        live: () => `Right now: β̂₁ = ${liveStats.b1.toFixed(2)} (the exact same number under both OLS and HC1!).`,
+        trap: 'Watch out: If X is ln(GDP), multiply β̂₁ by 0.0953 to read a +10% increase in GDP.'
+      },
+      se: {
+        sym: 'SE', title: 'Standard Error (Conventional OLS)',
+        tldr: 'How wobbly or noisy your slope estimate β̂₁ is. Imagine re-running the study on fresh samples — SE measures how much β̂₁ would bounce around.',
+        live: () => `Right now: Conventional SE = ${liveStats.se.toFixed(2)} (smaller SE = tighter, cleaner estimate).`,
+        trap: 'Watch out: Conventional SE assumes dot spread stays completely flat across X — which often breaks in real economic data!'
+      },
+      hc1: {
+        sym: 'HC1', title: 'Heteroskedasticity-Consistent Robust SE',
+        tldr: 'The upgraded Standard Error used in R via vcovHC(..., type = "HC1"). It stays honest even when the dots fan out unevenly across X.',
+        live: () => `Right now: HC1 SE = ${liveStats.hc1.toFixed(2)} (vs OLS SE = ${liveStats.se.toFixed(2)}).`,
+        trap: 'Golden rule: HC1 NEVER changes your slope β̂₁ — it only updates SE, t-stat, p-value, and confidence intervals.'
+      },
+      tstat: {
+        sym: 't-stat', title: 't-Statistic (Signal-to-Noise Ratio)',
+        tldr: 'Literally just β̂₁ divided by its SE. It asks: "How many noise-units away from zero is my slope?"',
+        live: () => `Right now: t = ${liveStats.t.toFixed(2)}.`,
+        trap: 'Quick mental rule: |t| bigger than ~2 usually means the slope stands out clearly from random noise.'
+      },
+      pvalue: {
+        sym: 'p-value', title: 'Probability Value ("How surprised should we be?")',
+        tldr: 'If the true slope were actually 0 (no real link), how likely would we be to see a slope this steep purely by luck? Smaller p = harder to blame on luck.',
+        live: () => `Right now: p = ${fmtP(liveStats.p)} (${liveStats.p < 0.05 ? 'below 0.05 → stands out from noise' : 'above 0.05 → could plausibly be noise'}).`,
+        trap: 'Don’t say this: p < 0.05 does NOT prove causation, and p > 0.05 does NOT prove the true effect is zero (especially when n = 16!).'
+      },
+      ci: {
+        sym: '95% CI', title: '95% Confidence Interval',
+        tldr: 'A plausible range of slopes consistent with our data: roughly β̂₁ ± 2 × SE. If 0 sits inside the range, we can’t rule out "no relationship."',
+        live: () => `Approx 95% HC1 range right now: [${(liveStats.b1 - 2.1 * liveStats.hc1).toFixed(2)}, ${(liveStats.b1 + 2.1 * liveStats.hc1).toFixed(2)}].`,
+        trap: 'Watch out: A wide CI isn’t a "failure" — it honestly tells a policymaker how uncertain a small sample is.'
+      },
+      r2: {
+        sym: 'R²', title: 'R-Squared (Variance Explained)',
+        tldr: 'What fraction of Y’s ups-and-downs our line captures, from 0.00 (none) to 1.00 (every dot sits dead on the line).',
+        live: () => `Right now: R² = ${liveStats.r2.toFixed(3)} (${Math.round(liveStats.r2 * 100)}% of Y’s variation explained).`,
+        trap: 'Watch out: Adding ANY extra variable always bumps R² up — even total junk — so never pick a model just by chasing high R².'
+      },
+      sse: {
+        sym: 'SSE', title: 'Sum of Squared Errors',
+        tldr: 'Add up the area of every single pink square on the chart: Σ(y − ŷ)². OLS literally picks the line that makes this number hit rock bottom.',
+        live: () => `Right now: SSE = ${liveStats.sse.toFixed(1)}.`,
+        trap: 'Because misses are SQUARED, one country that’s 3× farther from the line adds 9× more penalty to SSE!'
+      },
+      rmse: {
+        sym: 'RMSE', title: 'Root Mean Squared Error',
+        tldr: 'The typical size of a prediction miss, translated back into Y’s everyday units (like percentage points or years).',
+        live: () => `Right now: typical miss RMSE = ${liveStats.rmse.toFixed(2)} units.`,
+        trap: 'Lower RMSE means tighter predictions — notice how muting South Africa drops RMSE from 14.6 to 10.6!'
+      },
+      n: {
+        sym: 'n', title: 'Sample Size',
+        tldr: 'How many observations (dots or countries) are actually inside the regression right now.',
+        live: () => `Right now: n = ${liveStats.n} observations.`,
+        trap: 'Small n (like 16 countries) makes standard errors wider and lets 1–2 outliers yank the line around.'
+      },
+      df: {
+        sym: 'df', title: 'Degrees of Freedom',
+        tldr: 'How much "free data" is left over after estimating your parameters: df = n − number of parameters (intercept + slopes).',
+        live: () => `Right now: df = ${liveStats.df}.`,
+        trap: 'Every control variable you add costs 1 degree of freedom — with n = 16, you can’t throw in 10 controls!'
+      },
+      cooksd: {
+        sym: "Cook's D", title: "Cook's Distance (Line-Pull Score)",
+        tldr: 'Measures how much the ENTIRE regression line would shift if you deleted that ONE observation. Combines being far from the line + sitting at an extreme X.',
+        live: () => `Biggest line-puller right now: ${liveStats.topCook} (flag threshold 4/n = ${(4 / Math.max(1, liveStats.n)).toFixed(2)}).`,
+        trap: 'Never auto-delete high Cook’s D countries! South Africa and Nigeria are real economies — inspect & show a sensitivity check.'
+      },
+      het: {
+        sym: 'Het.', title: 'Heteroskedasticity ("Uneven Fan Spread")',
+        tldr: 'Fancy word for a simple picture: the dots are tightly hugged around the line on one side, and wildly fanned out on the other side.',
+        live: () => `Switch to Scene 03 to drag the fan spread from 0% to 100% and watch OLS vs HC1 split.`,
+        trap: 'It does NOT bias your slope β̂₁ — it only breaks conventional SEs, which is why we use HC1.'
+      },
+      ovb: {
+        sym: 'OVB', title: 'Omitted-Variable Bias',
+        tldr: 'When a missing variable affects BOTH X and Y, it sneaks into your simple slope and distorts it (making it look weaker, stronger, or even flipped!).',
+        live: () => `In our 16-country data, omitting education & internet hid over half the link (-4.31 vs -12.70)!`,
+        trap: 'Adding controls helps block known backdoor paths, but unobserved confounders can still prevent causal claims.'
+      },
+      pp: {
+        sym: 'pp', title: 'Percentage Points (NOT Percent!)',
+        tldr: 'When Y is already measured in %, moving from 20% to 18.8% is a drop of -1.2 percentage points (pp) — whereas a "-1.2% drop" would mean 19.76%!',
+        live: () => `Rule of thumb: youth unemployment is in %, so EVERY slope interpretation uses percentage points (pp).`,
+        trap: 'This is the #1 grading deduction in Applied Econometrics — double-check your units every time!'
+      },
+      lngdp: {
+        sym: 'ln(GDP)', title: 'Natural Log of GDP per Capita',
+        tldr: 'Compresses ultra-skewed dollar gaps ($6k vs $67k) so equal step sizes represent equal % jumps in income (e.g., +10% richer).',
+        live: () => `Level-Log shortcut: a +10% higher GDP → β̂₁ × ln(1.10) ≈ β̂₁ × 0.0953 unit change in Y.`,
+        trap: 'In R, log() is ALREADY the natural log (ln), not log base 10!'
+      }
+    };
+
+    let activeTermKey = null;
+    function openExplainer(key) {
+      const item = GLOSSARY[key];
+      if (!item) return;
+      activeTermKey = key;
+      document.querySelectorAll('.term, .stat-table th').forEach(el => {
+        el.classList.toggle('active-term', el.dataset.term === key);
+        el.classList.toggle('selected-col', el.tagName === 'TH' && el.dataset.term === key);
+      });
+      document.getElementById('exp-sym').textContent = item.sym;
+      document.getElementById('exp-title').textContent = item.title;
+      document.getElementById('exp-tldr').textContent = item.tldr;
+      document.getElementById('exp-live').textContent = item.live();
+      document.getElementById('exp-trap').textContent = item.trap;
+      document.getElementById('explainer-window').classList.add('open');
+    }
+    function refreshExplainerLive() {
+      if (activeTermKey && GLOSSARY[activeTermKey]) {
+        document.getElementById('exp-live').textContent = GLOSSARY[activeTermKey].live();
+      }
+    }
+    document.getElementById('exp-close').addEventListener('click', () => {
+      activeTermKey = null;
+      document.getElementById('explainer-window').classList.remove('open');
+      document.querySelectorAll('.term, .stat-table th').forEach(el => {
+        el.classList.remove('active-term', 'selected-col');
+      });
+    });
+
+    // Bind every inline term chip & table header
+    document.querySelectorAll('[data-term]').forEach(el => {
+      el.addEventListener('click', () => openExplainer(el.dataset.term));
+    });
+
+    // Populate Glossary Modal
+    const gGrid = document.getElementById('glossary-grid');
+    Object.entries(GLOSSARY).forEach(([key, item]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'g-card';
+      btn.innerHTML = `<div class="gc-sym">${item.sym} · ${item.title.split('(')[0].trim()}</div>
+        <div class="gc-desc">${item.tldr.slice(0, 88)}…</div>`;
+      btn.addEventListener('click', () => {
+        document.getElementById('glossary-modal').classList.remove('open');
+        openExplainer(key);
+      });
+      gGrid.appendChild(btn);
+    });
+    const openGlossary = () => document.getElementById('glossary-modal').classList.add('open');
+    document.getElementById('btn-open-glossary').addEventListener('click', openGlossary);
+    document.getElementById('btn-caption-glossary').addEventListener('click', openGlossary);
+    document.getElementById('btn-close-glossary').addEventListener('click', () => {
+      document.getElementById('glossary-modal').classList.remove('open');
+    });
+    document.getElementById('glossary-modal').addEventListener('click', e => {
+      if (e.target.id === 'glossary-modal') e.target.classList.remove('open');
+    });
+
+    // =========================================================================
+    // 3. SCENE STATE & DATA
+    // =========================================================================
+    let currentScene = 'drag';
+    const svg = document.getElementById('main-svg');
+    const tooltip = document.getElementById('chart-tooltip');
+    const W = 640, H = 430, pad = { l: 56, r: 28, t: 22, b: 48 };
+
+    // Scene 1: Tactile draggable dots (Seeing Theory style)
+    const INITIAL_DRAG = [
+      { x: 1.5, y: 2.3 }, { x: 2.4, y: 3.1 }, { x: 3.2, y: 3.8 }, { x: 4.1, y: 4.0 },
+      { x: 5.0, y: 5.2 }, { x: 5.9, y: 5.4 }, { x: 6.7, y: 6.6 }, { x: 7.6, y: 6.8 },
+      { x: 8.5, y: 7.7 }, { x: 9.2, y: 8.4 }
+    ];
+    let dragPts = INITIAL_DRAG.map(p => ({ ...p }));
+    let showSquares = true;
+
+    // Scene 2: Real 16-Country World Bank 2020 Dataset (also DRAGGABLE!)
+    const REAL_ORIG = [
+      { iso: "BRA", name: "Brazil", gdp: 17327.52, yu: 30.27, edu: 103.88, net: 81.34, le: 74.51 },
+      { iso: "EGY", name: "Egypt, Arab Rep.", gdp: 15309.24, yu: 18.46, edu: 79.65, net: 71.91, le: 69.79 },
+      { iso: "FRA", name: "France", gdp: 49311.33, yu: 20.40, edu: 104.57, net: 84.71, le: 82.18 },
+      { iso: "DEU", name: "Germany", gdp: 60299.58, yu: 7.86, edu: 101.31, net: 89.81, le: 81.04 },
+      { iso: "GHA", name: "Ghana", gdp: 6412.69, yu: 6.32, edu: 74.01, net: 62.52, le: 64.31 },
+      { iso: "IND", name: "India", gdp: 7186.86, yu: 24.67, edu: 77.63, net: 43.41, le: 70.16 },
+      { iso: "JOR", name: "Jordan", gdp: 9872.31, yu: 42.46, edu: 90.20, net: 78.42, le: 75.58 },
+      { iso: "KOR", name: "Korea, Rep.", gdp: 49374.09, yu: 10.14, edu: 97.09, net: 96.51, le: 83.43 },
+      { iso: "MEX", name: "Mexico", gdp: 19728.48, yu: 8.05, edu: 102.58, net: 71.49, le: 70.45 },
+      { iso: "MAR", name: "Morocco", gdp: 8054.56, yu: 26.80, edu: 80.31, net: 84.12, le: 73.13 },
+      { iso: "NGA", name: "Nigeria", gdp: 7664.21, yu: 10.84, edu: 44.12, net: 31.89, le: 53.07 },
+      { iso: "ZAF", name: "South Africa", gdp: 13250.57, yu: 59.61, edu: 103.50, net: 72.11, le: 65.15 },
+      { iso: "TUR", name: "Turkiye", gdp: 28976.72, yu: 24.92, edu: 112.53, net: 77.67, le: 76.53 },
+      { iso: "GBR", name: "United Kingdom", gdp: 47930.55, yu: 13.37, edu: 114.62, net: 94.82, le: 80.33 },
+      { iso: "USA", name: "United States", gdp: 67406.83, yu: 14.89, edu: 100.51, net: 90.34, le: 76.98 },
+      { iso: "VNM", name: "Viet Nam", gdp: 11851.40, yu: 6.55, edu: 93.19, net: 70.30, le: 75.38 }
+    ];
+    let realPts = REAL_ORIG.map(d => ({ ...d, logGdp: Math.log(d.gdp), muted: false }));
+    let realYKey = 'yu';
+    let realXMode = 'log';
+
+    // Scene 3: Deterministic Fan-Spread sample
+    const HET_BASE = Array.from({ length: 34 }, (_, i) => {
+      const x = 1.2 + (i / 33) * 8.6;
+      const z = Math.sin(i * 12.9898) * 1.45 + Math.cos(i * 78.233) * 0.7;
+      return { x, z };
+    });
+    let hetLevel = 0.75;
+    let showBandMode = 'hc1'; // 'hc1' or 'ols'
+
+    // Scene 4: OVB Model 1 vs Model 2
+    let ovbControlled = false;
+
+    // SVG Coordinate Helpers
+    function makeScale(domMin, domMax, rngMin, rngMax) {
+      const fn = v => rngMin + ((v - domMin) / (domMax - domMin)) * (rngMax - rngMin);
+      fn.inv = px => domMin + ((px - rngMin) / (rngMax - rngMin)) * (domMax - domMin);
+      return fn;
+    }
+
+    function svgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function showTip(evt, html) {
+      const rect = svg.parentElement.getBoundingClientRect();
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = '1';
+      let left = evt.clientX - rect.left + 14;
+      if (left + 215 > rect.width) left = evt.clientX - rect.left - 225;
+      tooltip.style.left = Math.max(6, left) + 'px';
+      tooltip.style.top = Math.max(6, evt.clientY - rect.top - 14) + 'px';
+    }
+    function hideTip() { tooltip.style.opacity = '0'; }
+
+    // =========================================================================
+    // 4. RENDERERS FOR ALL 4 SCENES
+    // =========================================================================
+    let activeDrag = null; // { scene, index, sx, sy }
+
+    function renderActiveScene() {
+      if (currentScene === 'drag') renderDragScene();
+      else if (currentScene === 'real') renderRealScene();
+      else if (currentScene === 'hc1') renderHC1Scene();
+      else if (currentScene === 'ovb') renderOVBScene();
+      refreshExplainerLive();
+    }
+
+    // ---- SCENE 1: DRAG THE DOTS (OLS) ----
+    function renderDragScene() {
+      document.getElementById('stage-badge').textContent = '01 · ORDINARY LEAST SQUARES';
+      document.getElementById('stage-hint').textContent = 'Drag any pink dot · Click white space to add a dot';
+      document.getElementById('stage-caption').firstElementChild.textContent =
+        'Orange line = OLS fit. Pink translucent squares = squared residuals (y − ŷ)². Drag one dot far away to feel leverage!';
+
+      const sx = makeScale(0, 10, pad.l, W - pad.r);
+      const sy = makeScale(0, 10, H - pad.b, pad.t);
+      const fit = runOLS(dragPts.map(p => [1, p.x]), dragPts.map(p => p.y));
+
+      if (fit) {
+        document.getElementById('d-n').textContent = fit.n;
+        document.getElementById('d-b0').textContent = fit.b[0].toFixed(2);
+        document.getElementById('d-b1').textContent = fit.b[1].toFixed(2);
+        document.getElementById('d-se').textContent = fit.seOls[1].toFixed(2);
+        document.getElementById('d-p').textContent = fmtP(fit.pOls[1]);
+        document.getElementById('d-r2').textContent = fit.r2.toFixed(2);
+        document.getElementById('d-sse').textContent = fit.sse.toFixed(1);
+        liveStats = {
+          n: fit.n, b0: fit.b[0], b1: fit.b[1], se: fit.seOls[1], hc1: fit.seHC1[1],
+          t: fit.tOls[1], p: fit.pOls[1], r2: fit.r2, sse: fit.sse, rmse: fit.rmse, df: fit.df,
+          topCook: `Dot #${fit.cooks.indexOf(Math.max(...fit.cooks)) + 1} (${Math.max(...fit.cooks).toFixed(2)})`
+        };
+      }
+
+      let out = `<rect id="drag-bg" x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="transparent" style="cursor:crosshair;"/>`;
+      // Subtle ticks & crisp black Seeing-Theory axes
+      for (let v = 0; v <= 10; v += 2) {
+        out += `<line x1="${pad.l}" y1="${sy(v)}" x2="${W - pad.r}" y2="${sy(v)}" stroke="#f2edf0" stroke-width="1"/>`;
+        out += `<text x="${pad.l - 10}" y="${sy(v) + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#7c8492">${v}</text>`;
+        out += `<text x="${sx(v)}" y="${H - pad.b + 19}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#7c8492">${v}</text>`;
+      }
+      out += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
+      out += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
+      out += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 10}" text-anchor="middle" font-family="Assistant" font-size="13" font-weight="600" fill="#505662">Predictor X</text>`;
+      out += `<text x="16" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(pad.t + H - pad.b) / 2})" font-family="Assistant" font-size="13" font-weight="600" fill="#505662">Outcome Y</text>`;
+
+      // Literal translucent squared-error boxes (Seeing Theory signature!)
+      if (fit && showSquares) {
+        dragPts.forEach((p, i) => {
+          const px = sx(p.x), py = sy(p.y), pyh = sy(fit.yhat[i]);
+          const side = Math.abs(py - pyh);
+          const topY = Math.min(py, pyh);
+          const leftX = p.x > 7.8 ? px - side : px;
+          out += `<rect x="${leftX}" y="${topY}" width="${side}" height="${side}" fill="#f184cf" fill-opacity="0.22" stroke="#f184cf" stroke-width="1.2" style="pointer-events:none;"/>`;
+        });
+      }
+
+      // Warm peach-orange OLS regression line
+      if (fit) {
+        const y0 = fit.b[0], y10 = fit.b[0] + fit.b[1] * 10;
+        out += `<line x1="${sx(0)}" y1="${sy(y0)}" x2="${sx(10)}" y2="${sy(y10)}" stroke="#ff9f43" stroke-width="4" stroke-linecap="round" style="pointer-events:none;"/>`;
+      }
+
+      // Orchid-pink draggable points
+      dragPts.forEach((p, i) => {
+        out += `<circle class="dot-draggable" data-idx="${i}" cx="${sx(p.x)}" cy="${sy(p.y)}" r="8" fill="#f184cf" stroke="#d90677" stroke-width="1.8"/>`;
+      });
+
+      svg.innerHTML = out;
+
+      // Click empty space to add a dot (cap 22)
+      document.getElementById('drag-bg').addEventListener('click', e => {
+        if (dragPts.length >= 22) return;
+        const pt = svgPoint(e);
+        const nx = Math.max(0.3, Math.min(9.7, sx.inv(pt.x)));
+        const ny = Math.max(0.3, Math.min(9.7, sy.inv(pt.y)));
+        dragPts.push({ x: nx, y: ny });
+        renderDragScene();
+      });
+
+      svg.querySelectorAll('.dot-draggable').forEach(dot => {
+        const i = parseInt(dot.dataset.idx, 10);
+        dot.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          dot.setPointerCapture(e.pointerId);
+          activeDrag = { scene: 'drag', index: i, sx, sy };
+        });
+        dot.addEventListener('pointerenter', e => {
+          showTip(e, `<strong>Dot #${i + 1}</strong><br>(x = ${dragPts[i].x.toFixed(2)}, y = ${dragPts[i].y.toFixed(2)})<br><span style="color:#f184cf;">Drag me anywhere!</span>`);
+        });
+        dot.addEventListener('pointerleave', () => { if (!activeDrag) hideTip(); });
+      });
+    }
+
+    // ---- SCENE 2: REAL 16-COUNTRY DATA (DRAGGABLE SOUTH AFRICA & EGYPT!) ----
+    function renderRealScene() {
+      document.getElementById('stage-badge').textContent = '02 · REAL WORLD BANK DATA (2020)';
+      document.getElementById('stage-hint').textContent = 'Drag ZAF (or any country!) vertically · Double-click to mute';
+      document.getElementById('stage-caption').firstElementChild.textContent =
+        'Gold ring = Egypt (EGY). Magenta dots = highest Cook’s D leverage. Drag South Africa down to feel how one outlier shifts β̂₁!';
+
+      const active = realPts.filter(c => !c.muted);
+      const xMin = realXMode === 'log' ? 8.5 : 0;
+      const xMax = realXMode === 'log' ? 11.4 : 74;
+      const yMin = realYKey === 'yu' ? 0 : 48;
+      const yMax = realYKey === 'yu' ? 66 : 88;
+      const sx = makeScale(xMin, xMax, pad.l, W - pad.r);
+      const sy = makeScale(yMin, yMax, H - pad.b, pad.t);
+
+      const xArr = active.map(c => realXMode === 'log' ? c.logGdp : c.gdp / 1000);
+      const yArr = active.map(c => c[realYKey]);
+      const fit = runOLS(xArr.map(x => [1, x]), yArr);
+
+      let cooksMap = {};
+      if (fit) {
+        const ranked = active.map((c, i) => ({ iso: c.iso, d: fit.cooks[i] })).sort((a, b) => b.d - a.d);
+        ranked.forEach(r => { cooksMap[r.iso] = r.d; });
+        document.getElementById('r-n').textContent = fit.n;
+        document.getElementById('r-b1').textContent = fit.b[1].toFixed(2);
+        document.getElementById('r-se').textContent = fit.seOls[1].toFixed(2);
+        document.getElementById('r-hc1').textContent = fit.seHC1[1].toFixed(2);
+        document.getElementById('r-p').textContent = fmtP(fit.pHC1[1]);
+        document.getElementById('r-r2').textContent = fit.r2.toFixed(3);
+        liveStats = {
+          n: fit.n, b0: fit.b[0], b1: fit.b[1], se: fit.seOls[1], hc1: fit.seHC1[1],
+          t: fit.tHC1[1], p: fit.pHC1[1], r2: fit.r2, sse: fit.sse, rmse: fit.rmse, df: fit.df,
+          topCook: `${ranked[0].iso} (${ranked[0].d.toFixed(3)})`
+        };
+
+        const plain = document.getElementById('real-plain-english');
+        if (realXMode === 'log') {
+          const eff = fit.b[1] * Math.log(1.10);
+          const u = realYKey === 'yu' ? 'percentage points (pp)' : 'years of life expectancy';
+          plain.innerHTML = `<strong>Plain English:</strong> A <strong>+10% higher GDP/capita</strong> is associated with <strong>${eff >= 0 ? '+' : ''}${eff.toFixed(2)} ${u}</strong> (top Cook's D: <strong>${ranked[0].iso} = ${ranked[0].d.toFixed(2)}</strong>).`;
+        } else {
+          const u = realYKey === 'yu' ? 'pp' : 'years';
+          plain.innerHTML = `<strong>Notice the skew!</strong> Countries pile up on the left ($6k–$20k) while USA/DEU stretch far right. Switch back to <strong>ln(GDP)</strong> to straighten it out (+${fit.b[1].toFixed(3)} ${u} per $1k).`;
+        }
+      }
+
+      let out = '';
+      const yTicks = realYKey === 'yu' ? [0, 15, 30, 45, 60] : [50, 60, 70, 80];
+      yTicks.forEach(v => {
+        out += `<line x1="${pad.l}" y1="${sy(v)}" x2="${W - pad.r}" y2="${sy(v)}" stroke="#f2edf0" stroke-width="1"/>`;
+        out += `<text x="${pad.l - 10}" y="${sy(v) + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#7c8492">${v}${realYKey === 'yu' ? '%' : ''}</text>`;
+      });
+      const xTicks = realXMode === 'log' ? [8.8, 9.4, 10.0, 10.6, 11.2] : [10, 25, 40, 55, 70];
+      xTicks.forEach(v => {
+        out += `<text x="${sx(v)}" y="${H - pad.b + 19}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#7c8492">${realXMode === 'log' ? v.toFixed(1) : '$' + v + 'k'}</text>`;
+      });
+      out += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
+      out += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
+      out += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 10}" text-anchor="middle" font-family="Assistant" font-size="13" font-weight="600" fill="#505662">${realXMode === 'log' ? 'Natural Log of GDP per Capita — ln(GDP)' : 'Raw GDP per Capita ($ thousands, PPP)'}</text>`;
+      out += `<text x="15" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 15 ${(pad.t + H - pad.b) / 2})" font-family="Assistant" font-size="13" font-weight="600" fill="#505662">${realYKey === 'yu' ? 'Youth Unemployment (%)' : 'Life Expectancy (Years)'}</text>`;
+
+      // Dashed original baseline line
+      const origFit = runOLS(
+        REAL_ORIG.map(c => [1, realXMode === 'log' ? Math.log(c.gdp) : c.gdp / 1000]),
+        REAL_ORIG.map(c => c[realYKey])
+      );
+      if (origFit) {
+        out += `<line x1="${sx(xMin)}" y1="${sy(origFit.b[0] + origFit.b[1] * xMin)}" x2="${sx(xMax)}" y2="${sy(origFit.b[0] + origFit.b[1] * xMax)}" stroke="#c7ccd4" stroke-width="2" stroke-dasharray="6 5"/>`;
+      }
+
+      // Active orange OLS line
+      if (fit) {
+        out += `<line x1="${sx(xMin)}" y1="${sy(fit.b[0] + fit.b[1] * xMin)}" x2="${sx(xMax)}" y2="${sy(fit.b[0] + fit.b[1] * xMax)}" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>`;
+      }
+
+      // Country dots (draggable vertically!)
+      realPts.forEach((c, i) => {
+        const xv = realXMode === 'log' ? c.logGdp : c.gdp / 1000;
+        const px = sx(xv), py = sy(c[realYKey]);
+        const isEgy = c.iso === 'EGY';
+        const isHigh = !c.muted && cooksMap[c.iso] > (4 / active.length);
+        let fill = '#0fa3b1', stroke = '#ffffff', r = 7;
+        if (c.muted) { fill = '#f5f5f7'; stroke = '#a5adb8'; r = 6.2; }
+        else if (isEgy) { fill = '#f59e0b'; stroke = '#16181d'; r = 8.8; }
+        else if (isHigh) { fill = '#d90677'; stroke = '#ffffff'; r = 8.2; }
+
+        out += `<circle class="dot-draggable" data-ridx="${i}" cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${c.muted ? 2 : 2}" ${c.muted ? 'stroke-dasharray="3 2"' : ''}/>`;
+        const dy = (c.iso === 'FRA' || c.iso === 'MEX') ? 17 : -11;
+        out += `<text x="${px}" y="${py + dy}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="${isEgy || isHigh ? '700' : '500'}" fill="${c.muted ? '#a5adb8' : (isEgy ? '#b45309' : (isHigh ? '#d90677' : '#3a414d'))}" style="pointer-events:none;">${c.iso}</text>`;
+      });
+
+      svg.innerHTML = out;
+
+      svg.querySelectorAll('[data-ridx]').forEach(dot => {
+        const i = parseInt(dot.dataset.ridx, 10);
+        dot.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          dot.setPointerCapture(e.pointerId);
+          activeDrag = { scene: 'real', index: i, sx, sy, yMin, yMax };
+        });
+        dot.addEventListener('dblclick', () => {
+          realPts[i].muted = !realPts[i].muted;
+          renderRealScene();
+        });
+        dot.addEventListener('pointerenter', e => {
+          const c = realPts[i];
+          const cd = cooksMap[c.iso] !== undefined ? cooksMap[c.iso].toFixed(3) : 'Muted';
+          showTip(e, `<strong>${c.name} (${c.iso})</strong><br>GDP: $${Math.round(c.gdp).toLocaleString()}<br>${realYKey === 'yu' ? 'Youth Unemp: ' + c.yu.toFixed(1) + '%' : 'Life Exp: ' + c.le.toFixed(1) + ' yrs'}<br>Cook's D: <strong>${cd}</strong><br><span style="color:#ff9f43;">Drag up/down · Double-click to mute</span>`);
+        });
+        dot.addEventListener('pointerleave', () => { if (!activeDrag) hideTip(); });
+      });
+    }
+
+    // ---- SCENE 3: HETEROSKEDASTICITY & HC1 ----
+    function renderHC1Scene() {
+      document.getElementById('stage-badge').textContent = '03 · FAN SPREAD & HC1 ROBUST SEs';
+      document.getElementById('stage-hint').textContent = 'Slide Fan Spread on left · Compare shaded 95% CI bands';
+      document.getElementById('stage-caption').firstElementChild.textContent =
+        'Orange slope stays frozen. Notice how uneven fan spread makes the magenta HC1 band wider/honest compared to the flat-variance OLS assumption!';
+
+      const pts = HET_BASE.map(p => {
+        const sd = 2.6 * (1 - 0.72 * hetLevel + 2.35 * hetLevel * ((p.x - 1) / 9));
+        return { x: p.x, y: 12 + 3.0 * p.x + p.z * sd };
+      });
+      const fit = runOLS(pts.map(p => [1, p.x]), pts.map(p => p.y));
+      const sx = makeScale(0.5, 10.5, pad.l, W - pad.r);
+      const sy = makeScale(-5, 65, H - pad.b, pad.t);
+
+      if (fit) {
+        document.getElementById('h-b1').textContent = fit.b[1].toFixed(2);
+        document.getElementById('h-se').textContent = fit.seOls[1].toFixed(2);
+        document.getElementById('h-hc1').textContent = fit.seHC1[1].toFixed(2);
+        document.getElementById('h-t').textContent = fit.tHC1[1].toFixed(2);
+        document.getElementById('h-p').textContent = fmtP(fit.pHC1[1]);
+        liveStats = {
+          n: fit.n, b0: fit.b[0], b1: fit.b[1], se: fit.seOls[1], hc1: fit.seHC1[1],
+          t: fit.tHC1[1], p: fit.pHC1[1], r2: fit.r2, sse: fit.sse, rmse: fit.rmse, df: fit.df,
+          topCook: 'Balanced sample'
+        };
+      }
+
+      let out = '';
+      for (let v = 0; v <= 60; v += 15) {
+        out += `<line x1="${pad.l}" y1="${sy(v)}" x2="${W - pad.r}" y2="${sy(v)}" stroke="#f2edf0" stroke-width="1"/>`;
+        out += `<text x="${pad.l - 10}" y="${sy(v) + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#7c8492">${v}</text>`;
+      }
+      out += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
+      out += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
+
+      // Confidence cone around mean x (illustrating SE width for HC1 vs OLS)
+      if (fit) {
+        const xm = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+        const ym = fit.b[0] + fit.b[1] * xm;
+        const seSlope = showBandMode === 'hc1' ? fit.seHC1[1] : fit.seOls[1];
+        const bandColor = showBandMode === 'hc1' ? '#d90677' : '#38bdf8';
+        const xs = [0.8, 2.5, 4.5, 5.5, 7.5, 10.2];
+        const topPts = xs.map(x => `${sx(x)},${sy(ym + (fit.b[1] + 2.04 * seSlope) * (x - xm) + (x < xm ? 4.08 * seSlope * (xm - x) : 0))}`);
+        // Cleaner exact cone: upper = max(b1 + 2se, b1 - 2se) at each x
+        const uPts = xs.map(x => {
+          const d = Math.abs(x - xm) * 2.04 * seSlope + 1.8;
+          return `${sx(x)},${sy(ym + fit.b[1] * (x - xm) + d)}`;
+        });
+        const lPts = [...xs].reverse().map(x => {
+          const d = Math.abs(x - xm) * 2.04 * seSlope + 1.8;
+          return `${sx(x)},${sy(ym + fit.b[1] * (x - xm) - d)}`;
+        });
+        out += `<polygon points="${uPts.join(' ')} ${lPts.join(' ')}" fill="${bandColor}" fill-opacity="0.16" stroke="${bandColor}" stroke-opacity="0.45" stroke-width="1.5"/>`;
+
+        // Residual stems showing fan spread
+        pts.forEach((p, i) => {
+          out += `<line x1="${sx(p.x)}" y1="${sy(p.y)}" x2="${sx(p.x)}" y2="${sy(fit.yhat[i])}" stroke="#f184cf" stroke-width="1.4" stroke-opacity="0.65"/>`;
+        });
+        out += `<line x1="${sx(0.8)}" y1="${sy(fit.b[0] + fit.b[1] * 0.8)}" x2="${sx(10.2)}" y2="${sy(fit.b[0] + fit.b[1] * 10.2)}" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>`;
+      }
+
+      pts.forEach(p => {
+        out += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="5.8" fill="#0fa3b1" stroke="#ffffff" stroke-width="1.5"/>`;
+      });
+
+      out += `<text x="${W - pad.r - 4}" y="${pad.t + 16}" text-anchor="end" font-family="JetBrains Mono" font-size="11.5" font-weight="600" fill="${showBandMode === 'hc1' ? '#d90677' : '#0284c7'}">${showBandMode === 'hc1' ? 'Shaded: Robust HC1 95% Slope Cone' : 'Shaded: Conventional OLS 95% Slope Cone'}</text>`;
+      svg.innerHTML = out;
+    }
+
+    // ---- SCENE 4: OMITTED-VARIABLE BIAS (CLEAN SEEING-THEORY VISUAL) ----
+    function renderOVBScene() {
+      document.getElementById('stage-badge').textContent = '04 · OMITTED-VARIABLE BIAS (OVB)';
+      document.getElementById('stage-hint').textContent = 'Toggle Model 1 vs Model 2 on the left';
+      document.getElementById('stage-caption').firstElementChild.textContent = ovbControlled
+        ? 'Backdoor path closed! Holding education & internet constant reveals a much steeper slope (-12.70).'
+        : 'Backdoor path OPEN: omitting education & internet pulls the simple slope upward from -12.70 to -4.31.';
+
+      // Exact verified BUAD 405 numbers for Model 1 & Model 2
+      const m = ovbControlled
+        ? { b1: -12.70, se: 6.61, hc1: 5.88, t: -2.16, p: 0.052, r2: 0.294, df: 12, sse: 2245.4, rmse: 13.68 }
+        : { b1: -4.31, se: 4.55, hc1: 3.48, t: -1.24, p: 0.235, r2: 0.060, df: 14, sse: 2988.6, rmse: 14.61 };
+
+      document.getElementById('o-b1').textContent = m.b1.toFixed(2);
+      document.getElementById('o-hc1').textContent = m.hc1.toFixed(2);
+      document.getElementById('o-t').textContent = m.t.toFixed(2);
+      document.getElementById('o-p').textContent = fmtP(m.p);
+      document.getElementById('o-r2').textContent = m.r2.toFixed(3);
+      document.getElementById('o-df').textContent = m.df;
+
+      liveStats = {
+        n: 16, b0: ovbControlled ? 94.14 : 62.88, b1: m.b1, se: m.se, hc1: m.hc1,
+        t: m.t, p: m.p, r2: m.r2, sse: m.sse, rmse: m.rmse, df: m.df,
+        topCook: ovbControlled ? 'NGA (0.419), ZAF (0.363)' : 'ZAF (0.294)'
+      };
+
+      const backCol = ovbControlled ? '#d1d5db' : '#d90677';
+      const backDash = ovbControlled ? '7 6' : 'none';
+      const barWidth = Math.abs(m.b1) / 15 * 280;
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="m-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff9f43"/>
+          </marker>
+          <marker id="m-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="${backCol}"/>
+          </marker>
+        </defs>
+
+        <!-- Backdoor arrows -->
+        <line x1="278" y1="98" x2="152" y2="184" stroke="${backCol}" stroke-width="${ovbControlled ? 2.2 : 4}" stroke-dasharray="${backDash}" marker-end="url(#m-back)"/>
+        <line x1="362" y1="98" x2="488" y2="184" stroke="${backCol}" stroke-width="${ovbControlled ? 2.2 : 4}" stroke-dasharray="${backDash}" marker-end="url(#m-back)"/>
+
+        <!-- Direct arrow X -> Y -->
+        <line x1="196" y1="215" x2="444" y2="215" stroke="#ff9f43" stroke-width="5" marker-end="url(#m-teal)"/>
+
+        <!-- Node U -->
+        <rect x="200" y="34" width="240" height="62" rx="16" fill="${ovbControlled ? '#f3f4f6' : '#fff0f6'}" stroke="${backCol}" stroke-width="2.5"/>
+        <text x="320" y="61" text-anchor="middle" font-family="Assistant" font-size="15" font-weight="700" fill="#16181d">Education &amp; Internet (Controls)</text>
+        <text x="320" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="${ovbControlled ? '#6b7280' : '#d90677'}">${ovbControlled ? 'CONTROLLED IN MODEL 2' : 'OMITTED IN MODEL 1 → BIAS!'}</text>
+
+        <!-- Node X -->
+        <rect x="44" y="184" width="150" height="62" rx="16" fill="#ecfeff" stroke="#0fa3b1" stroke-width="2.5"/>
+        <text x="119" y="212" text-anchor="middle" font-family="Assistant" font-size="15" font-weight="700" fill="#16181d">ln(GDP / cap)</text>
+        <text x="119" y="232" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0e7490">Predictor X</text>
+
+        <!-- Node Y -->
+        <rect x="446" y="184" width="150" height="62" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="521" y="212" text-anchor="middle" font-family="Assistant" font-size="15" font-weight="700" fill="#16181d">Youth Unemp.</text>
+        <text x="521" y="232" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#b45309">Outcome Y (%)</text>
+
+        <!-- Live Slope Comparison Bar -->
+        <rect x="60" y="292" width="520" height="104" rx="14" fill="#fff9fc" stroke="#ecd9e3" stroke-width="1.5"/>
+        <text x="84" y="320" font-family="Assistant" font-size="14" font-weight="700" fill="#16181d">${ovbControlled ? 'Model 2 Slope (Holding Education & Internet Constant)' : 'Model 1 Slope (Naive — Controls Omitted)'}</text>
+        <text x="556" y="320" text-anchor="end" font-family="JetBrains Mono" font-size="18" font-weight="700" fill="#d90677">β̂₁ = ${m.b1.toFixed(2)}</text>
+
+        <rect x="84" y="338" width="472" height="18" rx="9" fill="#f1e4ec"/>
+        <rect x="84" y="338" width="${barWidth}" height="18" rx="9" fill="${ovbControlled ? '#0fa3b1' : '#d90677'}"/>
+        <text x="84" y="378" font-family="Assistant" font-size="13" fill="#505662">+10% higher GDP/capita → <tspan font-weight="700" fill="#16181d">${(m.b1 * Math.log(1.10)).toFixed(2)} percentage points (pp)</tspan> · R² = ${m.r2.toFixed(3)}</text>
+      `;
+    }
+
+    // Global Pointer Drag Handler (60fps smooth direct manipulation!)
+    window.addEventListener('pointermove', e => {
+      if (!activeDrag) return;
+      const pt = svgPoint(e);
+      if (activeDrag.scene === 'drag') {
+        const nx = Math.max(0.2, Math.min(9.8, activeDrag.sx.inv(pt.x)));
+        const ny = Math.max(0.2, Math.min(9.8, activeDrag.sy.inv(pt.y)));
+        dragPts[activeDrag.index].x = nx;
+        dragPts[activeDrag.index].y = ny;
+        renderDragScene();
+        showTip(e, `<strong>Dot #${activeDrag.index + 1}</strong><br>(x = ${nx.toFixed(2)}, y = ${ny.toFixed(2)})`);
+      } else if (activeDrag.scene === 'real') {
+        const ny = Math.max(activeDrag.yMin + 1, Math.min(activeDrag.yMax - 1, activeDrag.sy.inv(pt.y)));
+        realPts[activeDrag.index][realYKey] = ny;
+        renderRealScene();
+        const c = realPts[activeDrag.index];
+        showTip(e, `<strong>${c.name} (${c.iso})</strong><br>${realYKey === 'yu' ? 'Youth Unemp: ' + ny.toFixed(1) + '%' : 'Life Exp: ' + ny.toFixed(1) + ' yrs'}`);
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      if (activeDrag) { activeDrag = null; hideTip(); }
+    });
+
+    // =========================================================================
+    // 5. CONTROLS + SCROLLYTELLING OBSERVER
+    // =========================================================================
+    document.getElementById('btn-toggle-squares').addEventListener('click', function () {
+      showSquares = !showSquares;
+      this.classList.toggle('active', showSquares);
+      this.textContent = showSquares ? 'Squared Boxes: ON' : 'Squared Boxes: OFF';
+      renderDragScene();
+    });
+    document.getElementById('btn-reset-drag').addEventListener('click', () => {
+      dragPts = INITIAL_DRAG.map(p => ({ ...p }));
+      renderDragScene();
+    });
+
+    document.getElementById('r-y-yu').addEventListener('click', () => {
+      realYKey = 'yu';
+      document.getElementById('r-y-yu').classList.add('active');
+      document.getElementById('r-y-le').classList.remove('active');
+      renderRealScene();
+    });
+    document.getElementById('r-y-le').addEventListener('click', () => {
+      realYKey = 'le';
+      document.getElementById('r-y-le').classList.add('active');
+      document.getElementById('r-y-yu').classList.remove('active');
+      renderRealScene();
+    });
+    document.getElementById('r-x-log').addEventListener('click', () => {
+      realXMode = 'log';
+      document.getElementById('r-x-log').classList.add('active');
+      document.getElementById('r-x-raw').classList.remove('active');
+      renderRealScene();
+    });
+    document.getElementById('r-x-raw').addEventListener('click', () => {
+      realXMode = 'raw';
+      document.getElementById('r-x-raw').classList.add('active');
+      document.getElementById('r-x-log').classList.remove('active');
+      renderRealScene();
+    });
+    document.getElementById('r-mute-zaf').addEventListener('click', function () {
+      const zaf = realPts.find(c => c.iso === 'ZAF');
+      zaf.muted = !zaf.muted;
+      this.classList.toggle('active', zaf.muted);
+      this.textContent = zaf.muted ? 'ZAF: Muted' : 'Mute ZAF';
+      renderRealScene();
+    });
+    document.getElementById('r-reset').addEventListener('click', () => {
+      realPts = REAL_ORIG.map(d => ({ ...d, logGdp: Math.log(d.gdp), muted: false }));
+      document.getElementById('r-mute-zaf').classList.remove('active');
+      document.getElementById('r-mute-zaf').textContent = 'Mute ZAF';
+      renderRealScene();
+    });
+
+    document.getElementById('sl-het').addEventListener('input', e => {
+      hetLevel = parseFloat(e.target.value) / 100;
+      document.getElementById('het-pct').textContent = e.target.value + '%';
+      renderHC1Scene();
+    });
+    document.getElementById('btn-ci-hc1').addEventListener('click', () => {
+      showBandMode = 'hc1';
+      document.getElementById('btn-ci-hc1').classList.add('active');
+      document.getElementById('btn-ci-ols').classList.remove('active');
+      renderHC1Scene();
+    });
+    document.getElementById('btn-ci-ols').addEventListener('click', () => {
+      showBandMode = 'ols';
+      document.getElementById('btn-ci-ols').classList.add('active');
+      document.getElementById('btn-ci-hc1').classList.remove('active');
+      renderHC1Scene();
+    });
+
+    document.getElementById('ovb-m1').addEventListener('click', () => {
+      ovbControlled = false;
+      document.getElementById('ovb-m1').classList.add('active');
+      document.getElementById('ovb-m2').classList.remove('active');
+      renderOVBScene();
+    });
+    document.getElementById('ovb-m2').addEventListener('click', () => {
+      ovbControlled = true;
+      document.getElementById('ovb-m2').classList.add('active');
+      document.getElementById('ovb-m1').classList.remove('active');
+      renderOVBScene();
+    });
+
+    // Scrollytelling Scene Switcher
+    const sections = document.querySelectorAll('[data-scene]');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const sc = entry.target.dataset.scene;
+          document.querySelectorAll('.beat').forEach(b => b.classList.remove('is-active'));
+          if (entry.target.classList.contains('beat')) entry.target.classList.add('is-active');
+          if (sc !== currentScene) {
+            currentScene = sc;
+            renderActiveScene();
+          }
+        }
+      });
+    }, { rootMargin: '-32% 0px -48% 0px', threshold: 0.05 });
+    sections.forEach(s => observer.observe(s));
+
+    // Top 5px Scroll Progress Bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('scroll-progress').style.width = pct + '%';
+    }, { passive: true });
+
+    // Initial render
+    renderDragScene();
+  </script>
+  <script src="../nav.js"></script>
+  <script>window.BUAD405.initDrawer('../', 'demo');</script>
+</body>
+</html>
