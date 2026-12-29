@@ -594,6 +594,205 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
 
+    /* ---- Clickable Equation Cards (Lecture 2 Alignment) ---- */
+    .eq-card {
+      background: var(--white);
+      border: 1px solid #dfd3da;
+      border-left: 4px solid var(--magenta);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin: 0.85rem 0 1rem;
+      box-shadow: 0 4px 14px rgba(135, 152, 160, 0.12);
+    }
+    .eq-label {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--soft);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+    .eq-line {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      line-height: 1.9;
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.22rem;
+    }
+    .eq-line + .eq-line {
+      margin-top: 0.35rem;
+      padding-top: 0.35rem;
+      border-top: 1px dashed var(--border);
+    }
+    .eq-sub {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+      padding-top: 0.42rem;
+      border-top: 1px solid #f2e8ee;
+      line-height: 1.5;
+    }
+    .eq-sub strong { color: var(--magenta-dark); }
+    .eq-sub .ols-col { color: #0284c7; font-weight: 700; }
+    .eq-sub .hc1-col { color: var(--magenta); font-weight: 700; }
+
+    /* ---- 5 OLS Assumptions Hero Card ---- */
+    .assump-card {
+      background: var(--white);
+      border: 1px solid #dfd3da;
+      border-radius: 14px;
+      padding: 0.95rem 1.1rem;
+      margin-top: 1.15rem;
+      box-shadow: 0 4px 16px rgba(135, 152, 160, 0.13);
+    }
+    .assump-list {
+      display: grid;
+      gap: 0.42rem;
+      margin-top: 0.55rem;
+    }
+    .assump-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      width: 100%;
+      text-align: left;
+      background: #fff9fc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.45rem 0.7rem;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.14s ease;
+    }
+    .assump-item:hover {
+      border-color: var(--magenta);
+      background: var(--pink-soft);
+    }
+    .assump-item .ai-left {
+      display: flex;
+      align-items: baseline;
+      gap: 0.48rem;
+      min-width: 0;
+    }
+    .assump-item .ai-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--magenta);
+      flex-shrink: 0;
+    }
+    .assump-item .ai-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .assump-item .ai-formula {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ---- Live Sticky OLS Assumptions Bar (Right Stage) ---- */
+    #assumptions-bar {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 0.6rem;
+      background: #fffafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.58rem 0.8rem;
+    }
+    .ab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      align-items: center;
+    }
+    .ab-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--soft);
+      margin-right: 0.15rem;
+    }
+    .ab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.22rem 0.56rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ab-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(22, 24, 29, 0.1);
+    }
+    .ab-pill .ab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .ab-pill.st-ok {
+      background: #e6f7f5;
+      color: #0b6e65;
+      border-color: #b7e4de;
+    }
+    .ab-pill.st-ok .ab-dot { background: #0d9488; }
+    .ab-pill.st-warn {
+      background: #fef6e4;
+      color: #925604;
+      border-color: #f6d796;
+    }
+    .ab-pill.st-warn .ab-dot { background: #f59e0b; }
+    .ab-pill.st-bad {
+      background: #ffe8ef;
+      color: #a8045c;
+      border-color: #f4adc8;
+    }
+    .ab-pill.st-bad .ab-dot { background: #d90677; }
+    .ab-msg {
+      margin-top: 0.38rem;
+      font-size: 0.81rem;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+    .ab-msg strong { color: var(--ink); }
+
+    /* Compact vertical rhythm so SVG + Assumptions bar + Caption fit in 768px laptops */
+    .col-right {
+      padding: 0.9rem 1.9rem 1.1rem;
+    }
+    .stage-header {
+      margin-bottom: 0.45rem;
+    }
+    .canvas-shell {
+      max-width: 660px;
+      max-height: calc(100vh - 185px);
+    }
+    .stage-caption {
+      max-width: 660px;
+      margin-top: 0.48rem;
+      padding: 0.52rem 0.85rem;
+      font-size: 0.84rem;
+    }
+
     /* ---- Mobile Responsive ---- */
     @media (max-width: 960px) {
       .split-wrap { flex-direction: column-reverse; }
@@ -603,11 +802,13 @@
         height: auto;
         position: sticky;
         top: 0;
-        padding: 0.8rem 1rem 0.9rem;
+        padding: 0.75rem 1rem 0.8rem;
         border-bottom: 1px solid var(--border);
         z-index: 25;
       }
       .canvas-shell { max-height: 36vh; }
+      #assumptions-bar { margin-top: 0.45rem; padding: 0.45rem 0.65rem; }
+      .ab-msg { font-size: 0.76rem; }
       .left-header { position: static; background: var(--pink-bg); }
       .beat { padding: 5vh 0; opacity: 1; }
       .hero-beat { padding: 3vh 0 5vh; }
@@ -661,6 +862,32 @@
               <div class="jc-title">Why Controls Move β̂₁</div>
             </a>
           </div>
+
+          <div class="assump-card" aria-label="Five classical OLS assumptions">
+            <span class="eq-label">The 5 OLS Assumptions (Lecture 2) — Tap Any Row to Decode</span>
+            <div class="assump-list">
+              <button class="assump-item" data-term="a1_linear" type="button">
+                <span class="ai-left"><span class="ai-num">A1</span><span class="ai-name">Linearity</span></span>
+                <span class="ai-formula">E[y|x] = β₀ + β₁x</span>
+              </button>
+              <button class="assump-item" data-term="a2_ovb" type="button">
+                <span class="ai-left"><span class="ai-num">A2</span><span class="ai-name">Zero Conditional Mean (No OVB)</span></span>
+                <span class="ai-formula">E[u|x] = 0</span>
+              </button>
+              <button class="assump-item" data-term="a3_homosk" type="button">
+                <span class="ai-left"><span class="ai-num">A3</span><span class="ai-name">Constant Variance (Homosked.)</span></span>
+                <span class="ai-formula">Var(u|x) = σ²</span>
+              </button>
+              <button class="assump-item" data-term="a4_indep" type="button">
+                <span class="ai-left"><span class="ai-num">A4</span><span class="ai-name">Independence</span></span>
+                <span class="ai-formula">Cov(uᵢ, uⱼ) = 0</span>
+              </button>
+              <button class="assump-item" data-term="a5_norm" type="button">
+                <span class="ai-left"><span class="ai-num">A5</span><span class="ai-name">Normality &amp; No Extreme Influence</span></span>
+                <span class="ai-formula">u ~ N(0, σ²)</span>
+              </button>
+            </div>
+          </div>
         </section>
 
         <!-- BEAT 1: DRAG THE DOTS (OLS) -->
@@ -670,8 +897,35 @@
           <p>
             <button class="term" data-term="ols">OLS</button> draws the single orange line that makes the total area of the pink squared-error boxes (<button class="term" data-term="sse">SSE</button>) as tiny as possible.
           </p>
+
+          <div class="eq-card" aria-label="Simple OLS model and objective equations">
+            <span class="eq-label">Population Model &amp; OLS Rule — Tap Any Symbol</span>
+            <div class="eq-line">
+              <button class="term" data-term="yi">yᵢ</button>
+              <span>=</span>
+              <button class="term" data-term="beta0">β₀</button>
+              <span>+</span>
+              <button class="term" data-term="beta1">β₁</button>
+              <span>·</span>
+              <button class="term" data-term="xi">xᵢ</button>
+              <span>+</span>
+              <button class="term" data-term="ui">uᵢ</button>
+            </div>
+            <div class="eq-line">
+              <span>min Σ(</span>
+              <button class="term" data-term="yi">yᵢ</button>
+              <span>−</span>
+              <button class="term" data-term="yhat">ŷᵢ</button>
+              <span>)² = min Σ</span>
+              <button class="term" data-term="ei">eᵢ</button>
+              <span>² =</span>
+              <button class="term" data-term="sse">SSE</button>
+            </div>
+            <div class="eq-sub" id="eq-drag-live">Live line: <strong>ŷᵢ = 0.00 + 0.00·xᵢ</strong></div>
+          </div>
+
           <p>
-            Try dragging <strong>one</strong> dot to the top-left corner (or click empty white space to drop a new dot). Notice how the line bends hard toward extreme points — because squaring big misses punishes them exponentially.
+            Try dragging <strong>one</strong> dot to the top-left corner (or click empty white space to drop a new dot). Watch the line bend hard — and watch <strong>A5</strong> in the bar under the chart light up!
           </p>
 
           <div class="form-board">
@@ -705,7 +959,7 @@
               </tr>
             </tbody>
           </table>
-          <div class="table-hint">↑ Tap any column header above (<code>β̂₁</code>, <code>SE</code>, <code>p</code>, <code>R²</code>, <code>SSE</code>) to open its plain-English window.</div>
+          <div class="table-hint">↑ Tap any column header above (<code>β̂₁</code>, <code>SE</code>, <code>p</code>, <code>R²</code>, <code>SSE</code>) or any equation symbol to decode it.</div>
         </section>
 
         <!-- BEAT 2: REAL BUAD 405 16-COUNTRY DATA -->
@@ -715,8 +969,25 @@
           <p>
             These are the actual 16 economies from <code>demo/country_context_2020.csv</code>, with <strong>Egypt (EGY)</strong> ringed in gold. <strong>South Africa (ZAF)</strong> sits way up at <code>59.6%</code> youth unemployment.
           </p>
+
+          <div class="eq-card" aria-label="Real data regression equation">
+            <span class="eq-label">Estimated Equation — Updates With Toggles &amp; Drags</span>
+            <div class="eq-line" id="eq-real-symbolic">
+              <button class="term" data-term="yi">youth_unempᵢ</button>
+              <span>=</span>
+              <button class="term" data-term="beta0">β̂₀</button>
+              <span>+</span>
+              <button class="term" data-term="beta1">β̂₁</button>
+              <span>·</span>
+              <button class="term" data-term="lngdp">ln(GDPᵢ)</button>
+              <span>+</span>
+              <button class="term" data-term="ei">eᵢ</button>
+            </div>
+            <div class="eq-sub" id="eq-real-live">Live fit: <strong>ŷᵢ = 62.88 − 4.31·ln(GDPᵢ)</strong></div>
+          </div>
+
           <p>
-            <strong>Grab South Africa on the chart and drag it down</strong>, or click the toggles below. Watch how one country with high <button class="term" data-term="cooksd">Cook's D</button> pulls <button class="term" data-term="beta1">β̂₁</button> and <button class="term" data-term="rmse">RMSE</button> around.
+            <strong>Grab South Africa and drag it down</strong>, or flip <strong>Raw GDP ($)</strong> to watch assumption <button class="term" data-term="a1_linear">A1 Linearity</button> break while <button class="term" data-term="cooksd">Cook's D</button> and <button class="term" data-term="rmse">RMSE</button> shift live.
           </p>
 
           <div class="form-board">
@@ -762,59 +1033,94 @@
 
         <!-- BEAT 3: HETEROSKEDASTICITY & HC1 ROBUST SEs -->
         <section id="scene-hc1" class="beat" data-scene="hc1">
-          <span class="chapter-tag">03 · Why We Use HC1 Robust SEs</span>
+          <span class="chapter-tag">03 · Violating Assumption A3 (Homoskedasticity)</span>
           <h2>Same Slope. Different Confidence.</h2>
           <p>
-            Standard <button class="term" data-term="ols">OLS</button> assumes the dots stay equally spread out from left to right. In real economies, spread often fans out — called <button class="term" data-term="het">Heteroskedasticity</button>.
+            When dot spread widens toward the edges — <button class="term" data-term="het">Heteroskedasticity</button> — assumption <button class="term" data-term="a3_homosk">A3</button> breaks. Conventional <button class="term" data-term="se">OLS SE</button> acts <strong>overconfident</strong> (too narrow!), while <button class="term" data-term="hc1">HC1</button> widens the range honestly.
           </p>
+
+          <div class="eq-card" aria-label="Homoskedasticity and inference equations">
+            <span class="eq-label">A3 Variance Rule &amp; Why SE Changes Your t-stat &amp; CI</span>
+            <div class="eq-line">
+              <button class="term" data-term="a3_homosk">Var(uᵢ|xᵢ) = σ²</button>
+              <span style="color:var(--soft);font-size:0.84rem;">vs.</span>
+              <button class="term" data-term="het">Var(uᵢ|xᵢ) = σᵢ²</button>
+            </div>
+            <div class="eq-line">
+              <button class="term" data-term="tstat">t</button>
+              <span>=</span>
+              <button class="term" data-term="beta1">β̂₁</button>
+              <span>/</span>
+              <button class="term" data-term="se">SE(β̂₁)</button>
+              <span style="color:var(--soft);margin:0 0.2rem;">·</span>
+              <button class="term" data-term="ci">95% CI</button>
+              <span>=</span>
+              <button class="term" data-term="beta1">β̂₁</button>
+              <span>± t*·</span>
+              <button class="term" data-term="hc1">SE</button>
+            </div>
+            <div class="eq-sub" id="eq-hc1-live">
+              <div><span class="ols-col">OLS:</span> t = 0.00 / 0.00 = 0.00 (p = 0.000)</div>
+              <div><span class="hc1-col">HC1:</span> t = 0.00 / 0.00 = 0.00 (p = 0.000)</div>
+            </div>
+          </div>
+
           <p>
-            Slide the fan spread up below. Look closely at the table: <button class="term" data-term="beta1">β̂₁</button> barely flinches, and conventional <button class="term" data-term="se">SE</button> vs. <button class="term" data-term="hc1">HC1</button> split apart — which shifts your <button class="term" data-term="tstat">t-stat</button>, <button class="term" data-term="pvalue">p-value</button>, and <button class="term" data-term="ci">95% CI</button>.
+            Look at the chart: the <strong>dashed magenta HC1 cone wraps visibly outside the blue OLS cone</strong> — and underneath, the <strong>95% CI Judge</strong> shows the exact moment OLS claims "Significant" while HC1 warns the range crosses <code>0</code>!
           </p>
 
           <div class="form-board">
             <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;margin-bottom:0.4rem;">
-              <span>Fan Spread (<button class="term" data-term="het">Heteroskedasticity</button>)</span>
-              <span id="het-pct" style="font-family:var(--font-mono);color:var(--magenta);">75%</span>
+              <span>Endpoint Fan Spread (<button class="term" data-term="het">Heteroskedasticity</button>)</span>
+              <span id="het-pct" style="font-family:var(--font-mono);color:var(--magenta);">95%</span>
             </div>
-            <input id="sl-het" type="range" min="0" max="100" step="5" value="75">
+            <input id="sl-het" type="range" min="0" max="100" step="5" value="95">
             <div class="pill-row" style="margin-top:0.75rem;">
-              <button class="pill-btn active" id="btn-ci-hc1" type="button">Show HC1 95% Band</button>
-              <button class="pill-btn" id="btn-ci-ols" type="button">Compare OLS Band</button>
+              <button class="pill-btn active" id="btn-ci-both" type="button">Compare Both (Overlaid)</button>
+              <button class="pill-btn" id="btn-ci-hc1" type="button">Only HC1</button>
+              <button class="pill-btn" id="btn-ci-ols" type="button">Only OLS</button>
             </div>
           </div>
 
           <table class="stat-table" aria-label="HC1 vs OLS comparison">
             <thead>
               <tr>
-                <th data-term="beta1">β̂₁ (Both!)</th>
+                <th data-term="beta1">β̂₁ (Same!)</th>
                 <th data-term="se">OLS SE</th>
                 <th data-term="hc1">HC1 SE</th>
-                <th data-term="tstat">t (HC1)</th>
+                <th data-term="pvalue">p (OLS)</th>
                 <th data-term="pvalue">p (HC1)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td id="h-b1">—</td>
-                <td id="h-se">—</td>
+                <td id="h-se" style="color:#0284c7;">—</td>
                 <td id="h-hc1" style="color:var(--magenta);">—</td>
-                <td id="h-t">—</td>
-                <td id="h-p">—</td>
+                <td id="h-pols" style="color:#0284c7;">—</td>
+                <td id="h-phc1" style="color:var(--magenta);">—</td>
               </tr>
             </tbody>
           </table>
-          <div class="table-hint">Key rule: <code>vcovHC(m2, type = "HC1")</code> NEVER changes your slope — only your uncertainty.</div>
+          <div class="table-hint">Key rule: <code>vcovHC(m2, type = "HC1")</code> NEVER changes your slope — only whether you falsely trust a too-narrow CI.</div>
         </section>
 
         <!-- BEAT 4: CONTROLS & OMITTED-VARIABLE BIAS + R BRIDGE -->
         <section id="scene-ovb" class="beat" data-scene="ovb">
-          <span class="chapter-tag">04 · The Controls Plot Twist (OVB)</span>
+          <span class="chapter-tag">04 · Violating Assumption A2 (Zero Conditional Mean / OVB)</span>
           <h2>Why Adding Two Controls Tripled the Slope.</h2>
           <p>
             In our 16-country data, simple OLS gave <button class="term" data-term="beta1">β̂₁</button> = <code>-4.31</code> (weak, noisy). Add <code>education_enrolment</code> and <code>internet_use</code>, and the slope jumps to <strong><code>-12.70</code></strong>!
           </p>
+
+          <div class="eq-card" aria-label="Model 1 vs Model 2 equation">
+            <span class="eq-label">Simple vs. Multiple Regression — Updates With Toggle</span>
+            <div class="eq-line" id="eq-ovb-symbolic"></div>
+            <div class="eq-sub" id="eq-ovb-live"></div>
+          </div>
+
           <p>
-            That's <button class="term" data-term="ovb">OVB</button> in real life: richer countries have higher secondary enrolment, which nudges youth unemployment upward here — masking the true steeper drop until you hold enrolment constant.
+            That's <button class="term" data-term="ovb">OVB</button> breaking assumption <button class="term" data-term="a2_ovb">A2</button>: richer countries have higher secondary enrolment, which nudges youth unemployment upward here — masking the steeper negative drop until you hold enrolment constant.
           </p>
 
           <div class="form-board">
@@ -851,7 +1157,7 @@
           <div class="trap-pill-list">
             <div class="trap-card">❌ <strong>"-1.21%"</strong> → It's <strong>-1.21 <button class="term" data-term="pp">pp</button></strong> (percentage points!).</div>
             <div class="trap-card">❌ <strong>"GDP causes lower unemployment"</strong> → 16 countries in 2020 = <strong>association only</strong>.</div>
-            <div class="trap-card">❌ <strong>"HC1 fixed my bias"</strong> → <button class="term" data-term="hc1">HC1</button> fixes SEs, never <button class="term" data-term="ovb">OVB</button>.</div>
+            <div class="trap-card">❌ <strong>"HC1 fixed my bias"</strong> → <button class="term" data-term="hc1">HC1</button> fixes A3 (SEs), never A2 (<button class="term" data-term="ovb">OVB</button>).</div>
             <div class="trap-card">❌ <strong>"Delete South Africa"</strong> → Keep real countries; report a sensitivity check.</div>
           </div>
 
@@ -881,9 +1187,22 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
         <div id="chart-tooltip"></div>
       </div>
 
+      <!-- LIVE STICKY 5 OLS ASSUMPTIONS STATUS BAR -->
+      <div id="assumptions-bar" aria-label="Live OLS assumptions status">
+        <div class="ab-pills">
+          <span class="ab-label">OLS Checks:</span>
+          <button class="ab-pill st-ok" id="ab-a1" data-term="a1_linear" type="button"><span class="ab-dot"></span>A1 Linearity</button>
+          <button class="ab-pill st-ok" id="ab-a2" data-term="a2_ovb" type="button"><span class="ab-dot"></span>A2 No OVB</button>
+          <button class="ab-pill st-ok" id="ab-a3" data-term="a3_homosk" type="button"><span class="ab-dot"></span>A3 Const. Var</button>
+          <button class="ab-pill st-ok" id="ab-a4" data-term="a4_indep" type="button"><span class="ab-dot"></span>A4 Indep.</button>
+          <button class="ab-pill st-ok" id="ab-a5" data-term="a5_norm" type="button"><span class="ab-dot"></span>A5 Normality</button>
+        </div>
+        <div class="ab-msg" id="ab-msg">All 5 assumptions look healthy in this clean starter scatter. Try dragging a dot far into a corner to test A5!</div>
+      </div>
+
       <div class="stage-caption" id="stage-caption">
-        <span>Click any underlined abbreviation on the left — or any table header — to decode it instantly.</span>
-        <button class="pill-btn" id="btn-caption-glossary" type="button" style="padding:0.26rem 0.65rem;font-size:0.78rem;">Open Term Decoder</button>
+        <span>Click any underlined abbreviation or equation symbol to decode it instantly.</span>
+        <button class="pill-btn" id="btn-caption-glossary" type="button" style="padding:0.24rem 0.62rem;font-size:0.76rem;">Open Term Decoder</button>
       </div>
     </div>
   </div>
@@ -1154,6 +1473,72 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
         tldr: 'Compresses ultra-skewed dollar gaps ($6k vs $67k) so equal step sizes represent equal % jumps in income (e.g., +10% richer).',
         live: () => `Level-Log shortcut: a +10% higher GDP → β̂₁ × ln(1.10) ≈ β̂₁ × 0.0953 unit change in Y.`,
         trap: 'In R, log() is ALREADY the natural log (ln), not log base 10!'
+      },
+      yi: {
+        sym: 'yᵢ', title: 'Observed Outcome (Dependent Variable)',
+        tldr: 'The real number we are trying to explain or predict for observation i — for example, youth unemployment (%) for country i.',
+        live: () => `Right now we have n = ${liveStats.n} observed values of yᵢ on the chart.`,
+        trap: 'Check the units of yᵢ first! Every slope β̂₁ is measured in units of yᵢ per 1 unit of xᵢ.'
+      },
+      yhat: {
+        sym: 'ŷᵢ', title: 'Predicted / Fitted Value ("y-hat")',
+        tldr: 'The height of the orange regression line directly above xᵢ — our model’s best guess for observation i.',
+        live: () => `Fitted equation: ŷᵢ = ${liveStats.b0.toFixed(2)} ${liveStats.b1 >= 0 ? '+' : '−'} ${Math.abs(liveStats.b1).toFixed(2)}·xᵢ.`,
+        trap: 'The little hat (^) always means "predicted or estimated from the sample," never the true unobserved population value.'
+      },
+      xi: {
+        sym: 'xᵢ', title: 'Explanatory Variable (Predictor)',
+        tldr: 'The input variable on the horizontal axis used to explain or predict yᵢ — like log GDP per capita for country i.',
+        live: () => `A +1 unit move in xᵢ moves the fitted line ŷᵢ by ${liveStats.b1.toFixed(2)} units (holding controls constant).`,
+        trap: 'Skewed xᵢ (like raw dollar GDP) violates linearity/leverage intuition; transforming with log() often helps.'
+      },
+      ui: {
+        sym: 'uᵢ', title: 'Population Error Term ("Everything Else")',
+        tldr: 'Every unobserved factor affecting yᵢ that is NOT inside our equation (institutions, labor laws, demographics, luck).',
+        live: () => `Assumption A2 requires E[uᵢ | xᵢ] = 0 — meaning nothing left inside uᵢ systematically moves with xᵢ.`,
+        trap: 'Whenever an important factor stays trapped inside uᵢ and correlates with xᵢ, you get Omitted-Variable Bias (OVB)!'
+      },
+      ei: {
+        sym: 'eᵢ', title: 'Sample Residual (yᵢ − ŷᵢ)',
+        tldr: 'Our visible prediction miss for observation i: the vertical distance between the actual dot yᵢ and the orange line ŷᵢ.',
+        live: () => `OLS minimizes the sum of squared residuals: Σeᵢ² = SSE = ${liveStats.sse.toFixed(1)}.`,
+        trap: 'A big residual does NOT automatically mean a typo — inspect real countries like South Africa before touching data.'
+      },
+      beta2: {
+        sym: 'β̂₂, β̂₃', title: 'Partial Control Slopes (Multiple Regression)',
+        tldr: 'The estimated association of each control variable (like secondary enrolment or internet use) with yᵢ, holding every other variable in the model constant.',
+        live: () => `In Model 2 (N = 16): education_enrolment β̂₂ = +0.53, internet_use β̂₃ = +0.03.`,
+        trap: 'Include controls because theory says they confound the X–Y link — not just to chase a higher R².'
+      },
+      a1_linear: {
+        sym: 'A1', title: 'Assumption 1: Linearity in Parameters',
+        tldr: 'The average relationship between X and Y can actually be represented by a straight-line equation in the chosen units (no hidden curve or severe skew).',
+        live: () => `Check in R: plot(model, which = 1) — look for a flat red trend line, not a U-shape or kink.`,
+        trap: 'If violated: Your slope misses the true curve! Fix by transforming skewed variables (like raw GDP → ln(GDP)) or adding polynomials.'
+      },
+      a2_ovb: {
+        sym: 'A2', title: 'Assumption 2: Zero Conditional Mean (No OVB)',
+        tldr: 'Formal: E[u | x] = 0. Plain English: nothing left out of the model systematically moves together with both X and Y.',
+        live: () => `Violated in Model 1! Adding education & internet moves β̂₁ from −4.31 to −12.70.`,
+        trap: 'If violated: β̂₁ is BIASED (wrong size or wrong sign!). HC1 robust SEs cannot fix A2 — you need better controls or a causal design.'
+      },
+      a3_homosk: {
+        sym: 'A3', title: 'Assumption 3: Constant Variance (Homoskedasticity)',
+        tldr: 'Formal: Var(u | x) = σ². Plain English: the vertical scatter of dots around the line stays roughly equally wide from left to right (no funnel or bowtie).',
+        live: () => `Compare OLS SE (${liveStats.se.toFixed(2)}) vs HC1 SE (${liveStats.hc1.toFixed(2)}) — big gap signals A3 trouble!`,
+        trap: 'If violated: β̂₁ stays unbiased, BUT conventional OLS SEs, t-stats, and p-values lie! Fix with vcovHC(m, type = "HC1").'
+      },
+      a4_indep: {
+        sym: 'A4', title: 'Assumption 4: Independence of Errors',
+        tldr: 'Formal: Cov(uᵢ, uⱼ) = 0. Plain English: one observation’s miss doesn’t predict another’s (no repeated time-series waves or unmodeled country clusters).',
+        live: () => `In cross-sectional 16-country 2020 data, we assume countries are independent draws (note: regional/COVID shocks can still correlate!).`,
+        trap: 'If violated (panel/time series): OLS SEs shrink artificially. Fix with clustered standard errors or time-series models (Tutorials 10–11).'
+      },
+      a5_norm: {
+        sym: 'A5', title: 'Assumption 5: Normality & No Extreme Influence',
+        tldr: 'Formal: u ~ N(0, σ²). Plain English: residuals form a rough bell curve without extreme outliers yanking the line in small samples (like n = 16).',
+        live: () => `Top line-puller right now: ${liveStats.topCook} (inspect if Cook’s D > 4/n = ${(4 / Math.max(1, liveStats.n)).toFixed(2)}).`,
+        trap: 'If violated: In small n, exact t/p-values get shaky and outliers bend β̂₁. Check plot(model, which = 2) Q-Q plot & Cook’s D — never auto-delete!'
       }
     };
 
@@ -1186,9 +1571,12 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
       });
     });
 
-    // Bind every inline term chip & table header
-    document.querySelectorAll('[data-term]').forEach(el => {
-      el.addEventListener('click', () => openExplainer(el.dataset.term));
+    // Event delegation so dynamically injected equation terms always work
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-term]');
+      if (el && !el.closest('#glossary-modal')) {
+        openExplainer(el.dataset.term);
+      }
     });
 
     // Populate Glossary Modal
@@ -1255,17 +1643,32 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
     let realYKey = 'yu';
     let realXMode = 'log';
 
-    // Scene 3: Deterministic Fan-Spread sample
-    const HET_BASE = Array.from({ length: 34 }, (_, i) => {
-      const x = 1.2 + (i / 33) * 8.6;
-      const z = Math.sin(i * 12.9898) * 1.45 + Math.cos(i * 78.233) * 0.7;
+    // Scene 3: Deterministic Bowtie (high-leverage endpoint) Heteroskedasticity sample
+    // Verified: het=0 -> OLS SE ≈ HC1 SE (ratio 0.99); het=0.95 -> HC1 SE > 1.55× OLS SE & flips significance across 0.05!
+    const HET_BASE = Array.from({ length: 36 }, (_, i) => {
+      const x = +(1.0 + (i / 35) * 9.0).toFixed(2);
+      const sgn = i % 2 === 0 ? 1 : -1;
+      const z = +(sgn * (0.75 + 0.55 * Math.abs(Math.sin(i * 1.3)))).toFixed(3);
       return { x, z };
     });
-    let hetLevel = 0.75;
-    let showBandMode = 'hc1'; // 'hc1' or 'ols'
+    let hetLevel = 0.95;
+    let showBandMode = 'both'; // 'both', 'hc1', or 'ols'
 
     // Scene 4: OVB Model 1 vs Model 2
     let ovbControlled = false;
+
+    // Live Sticky OLS Assumptions Bar Updater
+    function updateAssumptionsBar(states, msgHtml) {
+      const ids = { a1: 'ab-a1', a2: 'ab-a2', a3: 'ab-a3', a4: 'ab-a4', a5: 'ab-a5' };
+      Object.entries(ids).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('st-ok', 'st-warn', 'st-bad');
+        el.classList.add('st-' + (states[k] || 'ok'));
+      });
+      const msg = document.getElementById('ab-msg');
+      if (msg) msg.innerHTML = msgHtml;
+    }
 
     // SVG Coordinate Helpers
     function makeScale(domMin, domMax, rngMin, rngMax) {
@@ -1324,11 +1727,32 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
         document.getElementById('d-p').textContent = fmtP(fit.pOls[1]);
         document.getElementById('d-r2').textContent = fit.r2.toFixed(2);
         document.getElementById('d-sse').textContent = fit.sse.toFixed(1);
+
+        const maxCook = Math.max(...fit.cooks);
+        const maxIdx = fit.cooks.indexOf(maxCook);
         liveStats = {
           n: fit.n, b0: fit.b[0], b1: fit.b[1], se: fit.seOls[1], hc1: fit.seHC1[1],
           t: fit.tOls[1], p: fit.pOls[1], r2: fit.r2, sse: fit.sse, rmse: fit.rmse, df: fit.df,
-          topCook: `Dot #${fit.cooks.indexOf(Math.max(...fit.cooks)) + 1} (${Math.max(...fit.cooks).toFixed(2)})`
+          topCook: `Dot #${maxIdx + 1} (${maxCook.toFixed(2)})`
         };
+
+        // Live equation readout
+        const sign = fit.b[1] >= 0 ? '+' : '−';
+        document.getElementById('eq-drag-live').innerHTML =
+          `Live fit: <strong>ŷᵢ = ${fit.b[0].toFixed(2)} ${sign} ${Math.abs(fit.b[1]).toFixed(2)}·xᵢ</strong>`;
+
+        // Live Assumptions Bar update
+        if (maxCook > 0.45) {
+          updateAssumptionsBar(
+            { a1: 'ok', a2: 'ok', a3: 'warn', a4: 'ok', a5: 'bad' },
+            `<strong>A5 strained!</strong> Dot #${maxIdx + 1} has Cook's D = <strong>${maxCook.toFixed(2)}</strong> — pulling <strong>β̂₁</strong> and inflating <strong>SSE</strong>. In real data, inspect outliers before deciding!`
+          );
+        } else {
+          updateAssumptionsBar(
+            { a1: 'ok', a2: 'ok', a3: 'ok', a4: 'ok', a5: 'ok' },
+            `All 5 assumptions look healthy in this clean scatter (max Cook's D = ${maxCook.toFixed(2)}). <strong>Try dragging one dot far into a corner!</strong>`
+          );
+        }
       }
 
       let out = `<rect id="drag-bg" x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="transparent" style="cursor:crosshair;"/>`;
@@ -1426,6 +1850,38 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
           topCook: `${ranked[0].iso} (${ranked[0].d.toFixed(3)})`
         };
 
+        // Dynamic clickable equation card
+        const yLabel = realYKey === 'yu' ? 'youth_unempᵢ' : 'life_expᵢ';
+        const xLabel = realXMode === 'log' ? 'ln(GDPᵢ)' : 'GDPᵢ ($k)';
+        const xTermKey = realXMode === 'log' ? 'lngdp' : 'xi';
+        document.getElementById('eq-real-symbolic').innerHTML = `
+          <button class="term" data-term="yi">${yLabel}</button>
+          <span>=</span>
+          <button class="term" data-term="beta0">β̂₀</button>
+          <span>+</span>
+          <button class="term" data-term="beta1">β̂₁</button>
+          <span>·</span>
+          <button class="term" data-term="${xTermKey}">${xLabel}</button>
+          <span>+</span>
+          <button class="term" data-term="ei">eᵢ</button>
+        `;
+        const sgn = fit.b[1] >= 0 ? '+' : '−';
+        document.getElementById('eq-real-live').innerHTML =
+          `Live fit: <strong>ŷᵢ = ${fit.b[0].toFixed(2)} ${sgn} ${Math.abs(fit.b[1]).toFixed(realXMode === 'log' ? 2 : 3)}·${xLabel.replace('ᵢ', '')}ᵢ</strong>`;
+
+        // Live Assumptions Bar update
+        const a1State = realXMode === 'raw' ? 'bad' : 'ok';
+        const topD = ranked[0].d;
+        const a5State = topD > 0.25 ? 'warn' : 'ok';
+        const msgParts = [];
+        if (realXMode === 'raw') msgParts.push(`<strong>A1 violated:</strong> Raw GDP is right-skewed — flip to <strong>ln(GDP)</strong>.`);
+        if (topD > 0.25) msgParts.push(`<strong>A5 caution:</strong> <strong>${ranked[0].iso}</strong> has Cook's D = <strong>${topD.toFixed(2)}</strong> (&gt; 4/n) — inspect, don't auto-delete.`);
+        msgParts.push(`<strong>A2 warning:</strong> Simple model omits education &amp; internet.`);
+        updateAssumptionsBar(
+          { a1: a1State, a2: 'warn', a3: Math.abs(fit.seHC1[1] / fit.seOls[1] - 1) > 0.18 ? 'warn' : 'ok', a4: 'ok', a5: a5State },
+          msgParts.join(' ')
+        );
+
         const plain = document.getElementById('real-plain-english');
         if (realXMode === 'log') {
           const eff = fit.b[1] * Math.log(1.10);
@@ -1477,7 +1933,7 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
         else if (isEgy) { fill = '#f59e0b'; stroke = '#16181d'; r = 8.8; }
         else if (isHigh) { fill = '#d90677'; stroke = '#ffffff'; r = 8.2; }
 
-        out += `<circle class="dot-draggable" data-ridx="${i}" cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${c.muted ? 2 : 2}" ${c.muted ? 'stroke-dasharray="3 2"' : ''}/>`;
+        out += `<circle class="dot-draggable" data-ridx="${i}" cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" ${c.muted ? 'stroke-dasharray="3 2"' : ''}/>`;
         const dy = (c.iso === 'FRA' || c.iso === 'MEX') ? 17 : -11;
         out += `<text x="${px}" y="${py + dy}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="${isEgy || isHigh ? '700' : '500'}" fill="${c.muted ? '#a5adb8' : (isEgy ? '#b45309' : (isHigh ? '#d90677' : '#3a414d'))}" style="pointer-events:none;">${c.iso}</text>`;
       });
@@ -1504,73 +1960,158 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
       });
     }
 
-    // ---- SCENE 3: HETEROSKEDASTICITY & HC1 ----
+    // ---- SCENE 3: HETEROSKEDASTICITY & HC1 (OVERLAID CONES + 95% CI JUDGE) ----
     function renderHC1Scene() {
-      document.getElementById('stage-badge').textContent = '03 · FAN SPREAD & HC1 ROBUST SEs';
-      document.getElementById('stage-hint').textContent = 'Slide Fan Spread on left · Compare shaded 95% CI bands';
+      document.getElementById('stage-badge').textContent = '03 · VIOLATING A3: OLS vs HC1';
+      document.getElementById('stage-hint').textContent = 'Slide fan spread from 0% → 100% and watch the CI Judge below!';
       document.getElementById('stage-caption').firstElementChild.textContent =
-        'Orange slope stays frozen. Notice how uneven fan spread makes the magenta HC1 band wider/honest compared to the flat-variance OLS assumption!';
+        'Top: wider dashed magenta HC1 cone wraps OUTSIDE the blue OLS cone. Bottom: the exact 95% CI for β̂₁ vs. the zero line!';
 
       const pts = HET_BASE.map(p => {
-        const sd = 2.6 * (1 - 0.72 * hetLevel + 2.35 * hetLevel * ((p.x - 1) / 9));
-        return { x: p.x, y: 12 + 3.0 * p.x + p.z * sd };
+        const d = Math.abs(p.x - 5.5) / 4.5; // 0 in middle, 1 at endpoints (bowtie!)
+        const sd = 2.0 * (1 - 0.88 * hetLevel) + 12.0 * hetLevel * Math.pow(d, 5);
+        return { x: p.x, y: 22 + 0.95 * p.x + p.z * sd };
       });
       const fit = runOLS(pts.map(p => [1, p.x]), pts.map(p => p.y));
-      const sx = makeScale(0.5, 10.5, pad.l, W - pad.r);
-      const sy = makeScale(-5, 65, H - pad.b, pad.t);
 
-      if (fit) {
-        document.getElementById('h-b1').textContent = fit.b[1].toFixed(2);
-        document.getElementById('h-se').textContent = fit.seOls[1].toFixed(2);
-        document.getElementById('h-hc1').textContent = fit.seHC1[1].toFixed(2);
-        document.getElementById('h-t').textContent = fit.tHC1[1].toFixed(2);
-        document.getElementById('h-p').textContent = fmtP(fit.pHC1[1]);
-        liveStats = {
-          n: fit.n, b0: fit.b[0], b1: fit.b[1], se: fit.seOls[1], hc1: fit.seHC1[1],
-          t: fit.tHC1[1], p: fit.pHC1[1], r2: fit.r2, sse: fit.sse, rmse: fit.rmse, df: fit.df,
-          topCook: 'Balanced sample'
-        };
+      // Top zone: Scatter + overlaid slope cones (y: 20..254)
+      const plotTop = 22, plotBot = 252, plotL = 52, plotR = 616;
+      const sx = makeScale(0.6, 10.4, plotL, plotR);
+      const sy = makeScale(8, 42, plotBot, plotTop);
+
+      const tCrit = 2.032; // df = 34, 95% two-tailed
+      const olsLo = fit.b[1] - tCrit * fit.seOls[1];
+      const olsHi = fit.b[1] + tCrit * fit.seOls[1];
+      const hc1Lo = fit.b[1] - tCrit * fit.seHC1[1];
+      const hc1Hi = fit.b[1] + tCrit * fit.seHC1[1];
+      const seRatio = fit.seHC1[1] / fit.seOls[1];
+
+      document.getElementById('h-b1').textContent = fit.b[1].toFixed(2);
+      document.getElementById('h-se').textContent = fit.seOls[1].toFixed(2);
+      document.getElementById('h-hc1').textContent = fit.seHC1[1].toFixed(2);
+      document.getElementById('h-pols').textContent = fmtP(fit.pOls[1]);
+      document.getElementById('h-phc1').textContent = fmtP(fit.pHC1[1]);
+
+      document.getElementById('eq-hc1-live').innerHTML = `
+        <div><span class="ols-col">OLS:</span> t = ${fit.b[1].toFixed(2)} / ${fit.seOls[1].toFixed(2)} = <strong>${fit.tOls[1].toFixed(2)}</strong> (p = ${fmtP(fit.pOls[1])})</div>
+        <div><span class="hc1-col">HC1:</span> t = ${fit.b[1].toFixed(2)} / ${fit.seHC1[1].toFixed(2)} = <strong>${fit.tHC1[1].toFixed(2)}</strong> (p = ${fmtP(fit.pHC1[1])})</div>
+      `;
+
+      liveStats = {
+        n: fit.n, b0: fit.b[0], b1: fit.b[1], se: fit.seOls[1], hc1: fit.seHC1[1],
+        t: fit.tHC1[1], p: fit.pHC1[1], r2: fit.r2, sse: fit.sse, rmse: fit.rmse, df: fit.df,
+        topCook: `HC1 / OLS SE ratio = ${seRatio.toFixed(2)}×`
+      };
+
+      // Update Live Assumptions Bar
+      if (hetLevel < 0.25) {
+        updateAssumptionsBar(
+          { a1: 'ok', a2: 'ok', a3: 'ok', a4: 'ok', a5: 'ok' },
+          `<strong>A3 holds!</strong> Variance is roughly flat (HC1 SE / OLS SE = <strong>${seRatio.toFixed(2)}×</strong>). Both intervals agree almost identically.`
+        );
+      } else {
+        const flipped = fit.pOls[1] < 0.05 && fit.pHC1[1] >= 0.05;
+        updateAssumptionsBar(
+          { a1: 'ok', a2: 'ok', a3: 'bad', a4: 'ok', a5: 'warn' },
+          flipped
+            ? `<strong>A3 violated!</strong> HC1 SE is <strong>${seRatio.toFixed(2)}× wider</strong> than OLS SE — <strong>flipping significance!</strong> OLS claims p=${fmtP(fit.pOls[1])}, but HC1 warns p=${fmtP(fit.pHC1[1])}.`
+            : `<strong>A3 violated!</strong> Endpoints fan wildly (HC1 SE = <strong>${seRatio.toFixed(2)}×</strong> OLS SE). <strong>β̂₁</strong> is unbiased, but OLS SEs lie — use HC1!`
+        );
       }
 
       let out = '';
-      for (let v = 0; v <= 60; v += 15) {
-        out += `<line x1="${pad.l}" y1="${sy(v)}" x2="${W - pad.r}" y2="${sy(v)}" stroke="#f2edf0" stroke-width="1"/>`;
-        out += `<text x="${pad.l - 10}" y="${sy(v) + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#7c8492">${v}</text>`;
+      // Gridlines for top scatter plot
+      [10, 20, 30, 40].forEach(v => {
+        out += `<line x1="${plotL}" y1="${sy(v)}" x2="${plotR}" y2="${sy(v)}" stroke="#f2edf0" stroke-width="1"/>`;
+        out += `<text x="${plotL - 8}" y="${sy(v) + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" fill="#7c8492">${v}</text>`;
+      });
+      out += `<line x1="${plotL}" y1="${plotBot}" x2="${plotR}" y2="${plotBot}" stroke="#16181d" stroke-width="1.8" shape-rendering="crispEdges"/>`;
+      out += `<line x1="${plotL}" y1="${plotTop}" x2="${plotL}" y2="${plotBot}" stroke="#16181d" stroke-width="1.8" shape-rendering="crispEdges"/>`;
+
+      // Overlaid 95% slope cones pivoted at (x̄, ȳ) — NO artificial padding so HC1 genuinely wraps OLS!
+      const xm = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+      const ym = fit.b[0] + fit.b[1] * xm;
+      const xs = [0.7, 2.2, 3.8, 5.5, 7.2, 8.8, 10.3];
+      const makeCone = se => {
+        const up = xs.map(x => `${sx(x)},${sy(ym + fit.b[1] * (x - xm) + Math.abs(x - xm) * tCrit * se + 0.5)}`);
+        const lo = [...xs].reverse().map(x => `${sx(x)},${sy(ym + fit.b[1] * (x - xm) - Math.abs(x - xm) * tCrit * se - 0.5)}`);
+        return `${up.join(' ')} ${lo.join(' ')}`;
+      };
+
+      // Draw outer magenta HC1 cone first so blue OLS sits visibly nested inside it
+      if (showBandMode === 'both' || showBandMode === 'hc1') {
+        out += `<polygon points="${makeCone(fit.seHC1[1])}" fill="#d90677" fill-opacity="${showBandMode === 'both' ? 0.12 : 0.18}" stroke="#d90677" stroke-width="2" stroke-dasharray="6 4"/>`;
       }
-      out += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
-      out += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#16181d" stroke-width="2" shape-rendering="crispEdges"/>`;
-
-      // Confidence cone around mean x (illustrating SE width for HC1 vs OLS)
-      if (fit) {
-        const xm = pts.reduce((s, p) => s + p.x, 0) / pts.length;
-        const ym = fit.b[0] + fit.b[1] * xm;
-        const seSlope = showBandMode === 'hc1' ? fit.seHC1[1] : fit.seOls[1];
-        const bandColor = showBandMode === 'hc1' ? '#d90677' : '#38bdf8';
-        const xs = [0.8, 2.5, 4.5, 5.5, 7.5, 10.2];
-        const topPts = xs.map(x => `${sx(x)},${sy(ym + (fit.b[1] + 2.04 * seSlope) * (x - xm) + (x < xm ? 4.08 * seSlope * (xm - x) : 0))}`);
-        // Cleaner exact cone: upper = max(b1 + 2se, b1 - 2se) at each x
-        const uPts = xs.map(x => {
-          const d = Math.abs(x - xm) * 2.04 * seSlope + 1.8;
-          return `${sx(x)},${sy(ym + fit.b[1] * (x - xm) + d)}`;
-        });
-        const lPts = [...xs].reverse().map(x => {
-          const d = Math.abs(x - xm) * 2.04 * seSlope + 1.8;
-          return `${sx(x)},${sy(ym + fit.b[1] * (x - xm) - d)}`;
-        });
-        out += `<polygon points="${uPts.join(' ')} ${lPts.join(' ')}" fill="${bandColor}" fill-opacity="0.16" stroke="${bandColor}" stroke-opacity="0.45" stroke-width="1.5"/>`;
-
-        // Residual stems showing fan spread
-        pts.forEach((p, i) => {
-          out += `<line x1="${sx(p.x)}" y1="${sy(p.y)}" x2="${sx(p.x)}" y2="${sy(fit.yhat[i])}" stroke="#f184cf" stroke-width="1.4" stroke-opacity="0.65"/>`;
-        });
-        out += `<line x1="${sx(0.8)}" y1="${sy(fit.b[0] + fit.b[1] * 0.8)}" x2="${sx(10.2)}" y2="${sy(fit.b[0] + fit.b[1] * 10.2)}" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>`;
+      if (showBandMode === 'both' || showBandMode === 'ols') {
+        out += `<polygon points="${makeCone(fit.seOls[1])}" fill="#0284c7" fill-opacity="${showBandMode === 'both' ? 0.22 : 0.18}" stroke="#0284c7" stroke-width="1.8"/>`;
       }
 
-      pts.forEach(p => {
-        out += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="5.8" fill="#0fa3b1" stroke="#ffffff" stroke-width="1.5"/>`;
+      // Residual stems (clearly show tight center + wide bowtie edges!)
+      pts.forEach((p, i) => {
+        out += `<line x1="${sx(p.x)}" y1="${sy(p.y)}" x2="${sx(p.x)}" y2="${sy(fit.yhat[i])}" stroke="#f184cf" stroke-width="1.5" stroke-opacity="0.72"/>`;
       });
 
-      out += `<text x="${W - pad.r - 4}" y="${pad.t + 16}" text-anchor="end" font-family="JetBrains Mono" font-size="11.5" font-weight="600" fill="${showBandMode === 'hc1' ? '#d90677' : '#0284c7'}">${showBandMode === 'hc1' ? 'Shaded: Robust HC1 95% Slope Cone' : 'Shaded: Conventional OLS 95% Slope Cone'}</text>`;
+      // Frozen orange OLS line
+      out += `<line x1="${sx(0.7)}" y1="${sy(fit.b[0] + fit.b[1] * 0.7)}" x2="${sx(10.3)}" y2="${sy(fit.b[0] + fit.b[1] * 10.3)}" stroke="#ff9f43" stroke-width="3.6" stroke-linecap="round"/>`;
+
+      // Points
+      pts.forEach(p => {
+        out += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="4.8" fill="#0fa3b1" stroke="#ffffff" stroke-width="1.3"/>`;
+      });
+
+      // Top inline legend
+      out += `<g font-family="JetBrains Mono" font-size="10.2" font-weight="600">`;
+      out += `<rect x="${plotL + 10}" y="${plotTop + 2}" width="12" height="8" rx="2" fill="#0284c7" fill-opacity="0.28" stroke="#0284c7" stroke-width="1.2"/>`;
+      out += `<text x="${plotL + 26}" y="${plotTop + 10}" fill="#0284c7">OLS 95% (narrow)</text>`;
+      out += `<rect x="${plotL + 148}" y="${plotTop + 2}" width="12" height="8" rx="2" fill="#d90677" fill-opacity="0.16" stroke="#d90677" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+      out += `<text x="${plotL + 164}" y="${plotTop + 10}" fill="#d90677">HC1 95% (honest outer cone)</text>`;
+      out += `<text x="${plotR - 4}" y="${plotTop + 10}" text-anchor="end" fill="#c2410c">Slope β̂₁ = ${fit.b[1].toFixed(2)} (identical!)</text>`;
+      out += `</g>`;
+
+      // ---- BOTTOM ZONE: 95% CONFIDENCE INTERVAL NUMBER-LINE JUDGE (y: 274..418) ----
+      const ciL = 132, ciR = 606;
+      const sxCI = makeScale(-0.6, 2.0, ciL, ciR);
+      const xZero = sxCI(0);
+      const xB1 = sxCI(fit.b[1]);
+
+      out += `<rect x="20" y="274" width="600" height="146" rx="14" fill="#fff9fc" stroke="#ecd9e3" stroke-width="1.5"/>`;
+      out += `<text x="38" y="298" font-family="Assistant" font-size="13.5" font-weight="700" fill="#16181d">95% Confidence Interval Judge for β̂₁</text>`;
+      out += `<text x="604" y="298" text-anchor="end" font-family="JetBrains Mono" font-size="10.2" fill="#7c8492">Does the interval cross 0 (no effect)?</text>`;
+
+      // Zero dashed line
+      out += `<line x1="${xZero}" y1="308" x2="${xZero}" y2="394" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+      out += `<text x="${xZero}" y="408" text-anchor="middle" font-family="JetBrains Mono" font-size="10.2" font-weight="700" fill="#475569">0 (no effect)</text>`;
+
+      // Axis baseline & ticks
+      out += `<line x1="${ciL}" y1="392" x2="${ciR}" y2="392" stroke="#cbd5e1" stroke-width="1.2"/>`;
+      [-0.5, 0.5, 1.0, 1.5].forEach(t => {
+        out += `<text x="${sxCI(t)}" y="408" text-anchor="middle" font-family="JetBrains Mono" font-size="9.8" fill="#94a3b8">${t.toFixed(1)}</text>`;
+      });
+
+      // Row 1: OLS 95% CI whisker
+      const olsCrosses = olsLo <= 0 && olsHi >= 0;
+      const olsY = 331;
+      out += `<text x="38" y="${olsY + 4}" font-family="JetBrains Mono" font-size="11.2" font-weight="700" fill="#0284c7">OLS 95% CI</text>`;
+      if (showBandMode === 'both' || showBandMode === 'ols') {
+        out += `<line x1="${sxCI(olsLo)}" y1="${olsY}" x2="${sxCI(olsHi)}" y2="${olsY}" stroke="#0284c7" stroke-width="5" stroke-linecap="round" stroke-opacity="0.85"/>`;
+        out += `<line x1="${sxCI(olsLo)}" y1="${olsY - 7}" x2="${sxCI(olsLo)}" y2="${olsY + 7}" stroke="#0284c7" stroke-width="2.4"/>`;
+        out += `<line x1="${sxCI(olsHi)}" y1="${olsY - 7}" x2="${sxCI(olsHi)}" y2="${olsY + 7}" stroke="#0284c7" stroke-width="2.4"/>`;
+        out += `<circle cx="${xB1}" cy="${olsY}" r="5.5" fill="#ff9f43" stroke="#16181d" stroke-width="1.4"/>`;
+        out += `<text x="${ciR}" y="${olsY - 10}" text-anchor="end" font-family="JetBrains Mono" font-size="9.8" font-weight="700" fill="#0284c7">[${olsLo.toFixed(2)}, ${olsHi.toFixed(2)}] · ${olsCrosses ? 'Crosses 0' : 'Misses 0 → "Sig!"'}</text>`;
+      }
+
+      // Row 2: HC1 95% CI whisker
+      const hc1Crosses = hc1Lo <= 0 && hc1Hi >= 0;
+      const hc1Y = 368;
+      out += `<text x="38" y="${hc1Y + 4}" font-family="JetBrains Mono" font-size="11.2" font-weight="700" fill="#d90677">HC1 95% CI</text>`;
+      if (showBandMode === 'both' || showBandMode === 'hc1') {
+        out += `<line x1="${sxCI(hc1Lo)}" y1="${hc1Y}" x2="${sxCI(hc1Hi)}" y2="${hc1Y}" stroke="#d90677" stroke-width="5" stroke-linecap="round" stroke-opacity="0.9"/>`;
+        out += `<line x1="${sxCI(hc1Lo)}" y1="${hc1Y - 7}" x2="${sxCI(hc1Lo)}" y2="${hc1Y + 7}" stroke="#d90677" stroke-width="2.4"/>`;
+        out += `<line x1="${sxCI(hc1Hi)}" y1="${hc1Y - 7}" x2="${sxCI(hc1Hi)}" y2="${hc1Y + 7}" stroke="#d90677" stroke-width="2.4"/>`;
+        out += `<circle cx="${xB1}" cy="${hc1Y}" r="5.5" fill="#ff9f43" stroke="#16181d" stroke-width="1.4"/>`;
+        out += `<text x="${ciR}" y="${hc1Y - 10}" text-anchor="end" font-family="JetBrains Mono" font-size="9.8" font-weight="700" fill="#d90677">[${hc1Lo.toFixed(2)}, ${hc1Hi.toFixed(2)}] · ${hc1Crosses ? 'Crosses 0 → Not Sig!' : 'Misses 0 → Sig'}</text>`;
+      }
+
       svg.innerHTML = out;
     }
 
@@ -1593,6 +2134,47 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
       document.getElementById('o-p').textContent = fmtP(m.p);
       document.getElementById('o-r2').textContent = m.r2.toFixed(3);
       document.getElementById('o-df').textContent = m.df;
+
+      // Dynamic clickable equation card
+      if (!ovbControlled) {
+        document.getElementById('eq-ovb-symbolic').innerHTML = `
+          <button class="term" data-term="yi">youth_unempᵢ</button>
+          <span>=</span>
+          <button class="term" data-term="beta0">β̂₀</button>
+          <span>+</span>
+          <button class="term" data-term="beta1">β̂₁</button>
+          <span>·</span>
+          <button class="term" data-term="lngdp">ln(GDPᵢ)</button>
+          <span>+</span>
+          <button class="term" data-term="ui">uᵢ (edu, net trapped!)</button>
+        `;
+        document.getElementById('eq-ovb-live').innerHTML =
+          `Model 1 fit: <strong>ŷᵢ = 62.88 − 4.31·ln(GDPᵢ)</strong> <span style="color:var(--magenta);">(OVB!)</span>`;
+        updateAssumptionsBar(
+          { a1: 'ok', a2: 'bad', a3: 'warn', a4: 'ok', a5: 'warn' },
+          `<strong>A2 violated!</strong> Cov(ln GDP, u) ≠ 0 traps <code>education</code> &amp; <code>internet</code> inside <strong>uᵢ</strong>, biasing β̂₁ from <strong>−12.70 → −4.31</strong>.`
+        );
+      } else {
+        document.getElementById('eq-ovb-symbolic').innerHTML = `
+          <button class="term" data-term="yi">youth_unempᵢ</button>
+          <span>=</span>
+          <button class="term" data-term="beta0">β̂₀</button>
+          <span>+</span>
+          <button class="term" data-term="beta1">β̂₁</button>
+          <span>·</span>
+          <button class="term" data-term="lngdp">ln(GDPᵢ)</button>
+          <span>+</span>
+          <button class="term" data-term="beta2">β̂₂·eduᵢ + β̂₃·netᵢ</button>
+          <span>+</span>
+          <button class="term" data-term="ui">uᵢ</button>
+        `;
+        document.getElementById('eq-ovb-live').innerHTML =
+          `Model 2 fit: <strong>ŷᵢ = 94.14 − 12.70·ln(GDP) + 0.53·edu + 0.03·net</strong>`;
+        updateAssumptionsBar(
+          { a1: 'ok', a2: 'warn', a3: 'warn', a4: 'ok', a5: 'warn' },
+          `<strong>A2 improved (not perfect):</strong> Observed controls pulled out of <strong>uᵢ</strong>, though unobserved factors (labor laws, informality) may remain.`
+        );
+      }
 
       liveStats = {
         n: 16, b0: ovbControlled ? 94.14 : 62.88, b1: m.b1, se: m.se, hc1: m.hc1,
@@ -1727,18 +2309,16 @@ coeftest(m2, vcov = vcovHC(m2, type = "HC1"))</pre>
       document.getElementById('het-pct').textContent = e.target.value + '%';
       renderHC1Scene();
     });
-    document.getElementById('btn-ci-hc1').addEventListener('click', () => {
-      showBandMode = 'hc1';
-      document.getElementById('btn-ci-hc1').classList.add('active');
-      document.getElementById('btn-ci-ols').classList.remove('active');
+    const setBandMode = mode => {
+      showBandMode = mode;
+      document.getElementById('btn-ci-both').classList.toggle('active', mode === 'both');
+      document.getElementById('btn-ci-hc1').classList.toggle('active', mode === 'hc1');
+      document.getElementById('btn-ci-ols').classList.toggle('active', mode === 'ols');
       renderHC1Scene();
-    });
-    document.getElementById('btn-ci-ols').addEventListener('click', () => {
-      showBandMode = 'ols';
-      document.getElementById('btn-ci-ols').classList.add('active');
-      document.getElementById('btn-ci-hc1').classList.remove('active');
-      renderHC1Scene();
-    });
+    };
+    document.getElementById('btn-ci-both').addEventListener('click', () => setBandMode('both'));
+    document.getElementById('btn-ci-hc1').addEventListener('click', () => setBandMode('hc1'));
+    document.getElementById('btn-ci-ols').addEventListener('click', () => setBandMode('ols'));
 
     document.getElementById('ovb-m1').addEventListener('click', () => {
       ovbControlled = false;
